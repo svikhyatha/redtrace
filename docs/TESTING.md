@@ -16,3 +16,8 @@ Define expected behaviour before testing. A feature is complete only when its im
 - K-001: Mockito self-attaching agent warning in test output. No test failure.
 ## Planned: harvester pilot criteria
 Stage 1 stub-server tests and the Stage 2 live unauthenticated pilot are defined in docs/HARVESTER_DESIGN.md section 9. Results will be added to the test log above.
+## Reactor smoke tests (Task 12)
+| ID | Test case | Expected | Actual | Status |
+|---|---|---|---|---|
+| T-005 | github-client JavaVersionTest: JVM is Java 25 or newer | Pass | Tests run: 1, Failures: 0 (Task 12) | Pass |
+| T-006 | harvester HarvesterMainTest: banner names the tool; JVM is Java 25 or newer | Pass | Tests run: 2, Failures: 0 (Task 12) | Pass |

@@ -41,3 +41,7 @@ application-secret*.yml
 /bench/raw/
 /bench/cache/
 *.dump
+# Eclipse and VS Code Java extension files
+.classpath
+.project
+.settings/

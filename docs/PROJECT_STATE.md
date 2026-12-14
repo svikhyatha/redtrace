@@ -1,6 +1,6 @@
 # Project state
 
-Last updated: 2026-12-15 (Task 11)
+Last updated: 2026-12-15 (Task 12)
 
 ## Summary
 Redtrace is finishing Phase 0. A generated Spring Boot skeleton exists in backend/ (health endpoint only); no Redtrace features are implemented.
@@ -29,6 +29,9 @@ None (no Redtrace features yet). Skeleton only: Spring Boot 4.1.3 on Java 25 in 
 - GitHub: https://github.com/svikhyatha/redtrace (public)
 - Local path: C:\Users\svikh\dev\redtrace
 - Branch: main (first commit 61e12ed, pushed to origin/main)
+
+## Build layout
+Root Maven reactor (pom.xml, Maven Wrapper) builds github-client and harvester on Java 25 (verified Task 12). backend/ is still a standalone Spring Boot project with its own wrapper and is not part of the reactor yet. Modules contain only smoke tests; no GitHub client or harvester logic exists.
 
 ## Data
 No datasets downloaded, no GitHub token created, no harvest run. Harvester design is in docs/HARVESTER_DESIGN.md.
