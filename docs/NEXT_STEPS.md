@@ -4,7 +4,7 @@
 Phase 0: environment and repository setup.
 
 ## Last completed
-Task 8: Spring Boot skeleton verified (test passes, /actuator/health returns UP). Task 9: skeleton and docs committed. Earlier, Task 5: status docs updated after Task 4. Task 4 created the public repository and pushed the first commit (61e12ed) to origin/main; verified with git log, git ls-files and gh repo view.
+Task 11: harvester design, dataset license review and decisions D-012 to D-020 documented. Earlier, Task 8: Spring Boot skeleton verified (test passes, /actuator/health returns UP). Task 9: skeleton and docs committed. Earlier, Task 5: status docs updated after Task 4. Task 4 created the public repository and pushed the first commit (61e12ed) to origin/main; verified with git log, git ls-files and gh repo view.
 
 ## Immediate next task
 Task 10: design the failed-run harvester (repo selection criteria, what to store, rate-limit budget, redaction and licensing rules). Logs expire, so collection should start early.

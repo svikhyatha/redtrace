@@ -18,4 +18,12 @@
 - (IDE decided: see D-009)
 - When to add Gradle support
 - Hosting provider (check current pricing and limits when needed)
-- Whether to publish trimmed, redacted log snapshots in the benchmark (needs a licensing and privacy review)
+- Whether to publish trimmed, redacted log snapshots in the benchmark (needs a licensing and privacy review)- D-012 Harvester is written in Java 25, in a separate Maven module with a framework-free core. Python was rejected: the product needs the same GitHub client, so Python would mean writing it twice.
+- D-013 Data folder C:\Users\svikh\redtrace-data\ with raw, processed, metadata and logs. Credentials are never stored there or in the repo.
+- D-014 Java 25 is used in every module, set once in a root POM. Planned reactor: github-client, harvester, backend. The backend is not moved until it needs the client, and that move needs approval.
+- D-015 github-client is a reusable plain-Java library: no Spring, own result types, injectable base URL, token supplier, clock, sleeper and HTTP client.
+- D-016 Labels follow the taxonomy in docs/HARVESTER_DESIGN.md section 6, with gold/silver/candidate/unknown status and a recorded source. No automatic final CODE_REGRESSION label. action_required reruns are not flaky evidence.
+- D-017 Security: never log Authorization headers, tokens or signed log URLs; scan logs for secrets; raw data stays local; sanitize before publishing; pseudonymize actors. Retention and takedown rules are in section 7.
+- D-018 Datasets: nothing is downloaded without approval. GHALogs is CC BY-SA 4.0 (share-alike) and stays separate from Redtrace-Bench. LogChunks is CC BY 4.0. The flaky-builds dataset has no stated license and is request-only.
+- D-019 Pilot is staged: stub-server tests, then a live unauthenticated pilot of at most 40 requests, then a token only with explicit approval. Measured request counts replace all estimates.
+- D-020 Weekly manual harvest to start; limits are configurable (start 100 repos by 60 failed runs; ceiling 150 by 100).
