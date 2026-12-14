@@ -30,3 +30,9 @@ Ran the app bound to 127.0.0.1 through the SERVER_ADDRESS environment variable. 
 
 ### Task 9 - Commit skeleton and update docs
 Committed backend/ with mvnw marked executable. Updated README, DECISIONS (D-009 to D-011), PROJECT_STATE, NEXT_STEPS and added TESTING.md.
+### Task 10 - Harvester design proposal
+Proposed Python, then revised to Java 25 after review (reuse of the GitHub client in the backend). Verified from GitHub docs: logs kept 90 days by default, filtered run listing capped at 1,000 results, log link expires after 1 minute, 5,000 requests per hour authenticated.
+
+### Task 11 - Design documentation
+Wrote docs/HARVESTER_DESIGN.md and decisions D-012 to D-020. Dataset review (no downloads): LogChunks CC BY 4.0 (24.1 MB); GHALogs CC BY-SA 4.0 (143.4 GB, collected 2023-10); flaky-builds dataset license not stated, available on request. Java compatibility evidence taken from the Task 7 build log. No code written, no token created.
+Incident: the long paste was interrupted mid-command, so commit bf63ee4 contained HARVESTER_DESIGN.md, DECISIONS D-012 to D-020 and only the first NEXT_STEPS edit. NEXT_STEPS, PROJECT_STATE, TESTING and this log were completed in the follow-up commit. Lesson: paste long scripts in smaller pieces and check git diff --stat before committing.
