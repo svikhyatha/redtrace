@@ -1,0 +1,43 @@
+# Build output
+target/
+build/
+dist/
+out/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+
+# Node
+node_modules/
+coverage/
+.vite/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.vs/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Secrets and credentials - never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+secrets/
+application-local.yml
+application-local.properties
+application-secret*.yml
+
+# Logs and raw data - raw CI logs must never be committed
+*.log
+/data/
+/bench/raw/
+/bench/cache/
+*.dump
