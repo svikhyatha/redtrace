@@ -12,13 +12,7 @@
 - D-009 Editor: VS Code with Extension Pack for Java and Spring Boot Extension Pack (installed in Task 6). IntelliJ IDEA remains an option later.
 - D-010 Backend skeleton generated with Spring Initializr on 2026-12-15: Spring Boot 4.1.3, Java 25, Maven, jar, group io.github.svikhyatha, artifact redtrace-backend, package io.github.svikhyatha.redtrace, dependencies web (spring-boot-starter-webmvc), actuator, validation. Initializr offered 4.2.0 (its default), 4.1.3 and 4.0.10; its default Java was 17 so 25 is set explicitly. 4.1.3 was chosen over 4.2.0 as a mature patch release; evaluate a 4.2.x upgrade later.
 - D-011 Security: expose only the actuator health endpoint. Any other actuator endpoint needs a recorded reason.
-
-## Open
-- License (MIT vs Apache-2.0)
-- (IDE decided: see D-009)
-- When to add Gradle support
-- Hosting provider (check current pricing and limits when needed)
-- Whether to publish trimmed, redacted log snapshots in the benchmark (needs a licensing and privacy review)- D-012 Harvester is written in Java 25, in a separate Maven module with a framework-free core. Python was rejected: the product needs the same GitHub client, so Python would mean writing it twice.
+- D-012 Harvester is written in Java 25, in a separate Maven module with a framework-free core. Python was rejected: the product needs the same GitHub client, so Python would mean writing it twice.
 - D-013 Data folder C:\Users\svikh\redtrace-data\ with raw, processed, metadata and logs. Credentials are never stored there or in the repo.
 - D-014 Java 25 is used in every module, set once in a root POM. Planned reactor: github-client, harvester, backend. The backend is not moved until it needs the client, and that move needs approval.
 - D-015 github-client is a reusable plain-Java library: no Spring, own result types, injectable base URL, token supplier, clock, sleeper and HTTP client.
@@ -26,4 +20,12 @@
 - D-017 Security: never log Authorization headers, tokens or signed log URLs; scan logs for secrets; raw data stays local; sanitize before publishing; pseudonymize actors. Retention and takedown rules are in section 7.
 - D-018 Datasets: nothing is downloaded without approval. GHALogs is CC BY-SA 4.0 (share-alike) and stays separate from Redtrace-Bench. LogChunks is CC BY 4.0. The flaky-builds dataset has no stated license and is request-only.
 - D-019 Pilot is staged: stub-server tests, then a live unauthenticated pilot of at most 40 requests, then a token only with explicit approval. Measured request counts replace all estimates.
-- D-020 Weekly manual harvest to start; limits are configurable (start 100 repos by 60 failed runs; ceiling 150 by 100).- D-021 Root Maven reactor (pom.xml) builds github-client and harvester only; backend stays standalone until it needs github-client. Plugin versions are pinned to those the backend build resolved (compiler 3.15.0, surefire 3.5.6, resources 3.5.0) and JUnit comes from junit-bom 6.0.3. Each module has a smoke test that fails below Java 25. IDE metadata files (.classpath, .project, .settings) are git-ignored.
+- D-020 Weekly manual harvest to start; limits are configurable (start 100 repos by 60 failed runs; ceiling 150 by 100).
+- D-021 Root Maven reactor (pom.xml) builds github-client and harvester only; backend stays standalone until it needs github-client. Plugin versions are pinned to those the backend build resolved (compiler 3.15.0, surefire 3.5.6, resources 3.5.0) and JUnit comes from junit-bom 6.0.3. Each module has a smoke test that fails below Java 25. IDE metadata files (.classpath, .project, .settings) are git-ignored.
+
+## Open
+- License (MIT vs Apache-2.0)
+- (IDE decided: see D-009)
+- When to add Gradle support
+- Hosting provider (check current pricing and limits when needed)
+- Whether to publish trimmed, redacted log snapshots in the benchmark (needs a licensing and privacy review)

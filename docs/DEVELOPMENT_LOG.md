@@ -38,3 +38,5 @@ Wrote docs/HARVESTER_DESIGN.md and decisions D-012 to D-020. Dataset review (no 
 Incident: the long paste was interrupted mid-command, so commit bf63ee4 contained HARVESTER_DESIGN.md, DECISIONS D-012 to D-020 and only the first NEXT_STEPS edit. NEXT_STEPS, PROJECT_STATE, TESTING and this log were completed in the follow-up commit. Lesson: paste long scripts in smaller pieces and check git diff --stat before committing.
 ### Task 12 - Maven reactor
 Copied the Maven Wrapper from backend/ to the repository root and created a root pom (Java 25, pinned plugin versions, junit-bom 6.0.3) with modules github-client and harvester. Each module has one source file and smoke tests. mvnw test at the root: three reactor entries SUCCESS and BUILD SUCCESS; backend/ unchanged (git status clean for backend). Added IDE metadata entries to .gitignore.
+### Task 12b - DECISIONS.md fix
+Appended decision lines were glued to the previous line because the file had no trailing newline, and D-012 to D-021 ended up under Open. Split the merged lines and moved D-012 to D-021 under Decided (21 decisions, content unchanged). Lesson: append helpers must guarantee a leading newline.
