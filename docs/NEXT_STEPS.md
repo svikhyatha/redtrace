@@ -4,13 +4,13 @@
 Phase 0: environment and repository setup.
 
 ## Last completed
-Task 5: status docs updated after Task 4. Task 4 created the public repository and pushed the first commit (61e12ed) to origin/main; verified with git log, git ls-files and gh repo view.
+Task 8: Spring Boot skeleton verified (test passes, /actuator/health returns UP). Task 9: skeleton and docs committed. Earlier, Task 5: status docs updated after Task 4. Task 4 created the public repository and pushed the first commit (61e12ed) to origin/main; verified with git log, git ls-files and gh repo view.
 
 ## Immediate next task
-Task 6: decide the editor/IDE setup for Java, then create the Spring Boot backend skeleton with Spring Initializr (Maven, Java 25, Spring Boot 4.1.x; verify the current version at start.spring.io).
+Task 10: design the failed-run harvester (repo selection criteria, what to store, rate-limit budget, redaction and licensing rules). Logs expire, so collection should start early.
 
 ## Pending (in order)
-1. Design the daily harvester for failed runs. Logs expire, so harvesting should start early.
+1. Implement and schedule the harvester once the design is approved.
 2. Phase 1: WSL, Docker Desktop, PostgreSQL 18 in Docker, Flyway migrations, Testcontainers.
 3. Create docs/ARCHITECTURE.md, docs/TESTING.md and a full risk register once there is content.
 4. Choose a LICENSE.

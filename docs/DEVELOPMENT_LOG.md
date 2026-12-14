@@ -18,3 +18,15 @@ Logged in with gh auth login (browser device flow). Name searches: failprint (2 
 Created the public repository svikhyatha/redtrace with gh and added .gitignore, .gitattributes, README and the initial docs. First commit 61e12ed pushed to origin/main. Verified: git log shows one commit, git ls-files lists 8 files, gh repo view shows PUBLIC and default branch main. Notes: LF-to-CRLF warnings are harmless because .gitattributes normalizes line endings. The local branch was created as master and renamed to main before the push. Block 4 was run twice; the second run found nothing to commit and the push reported everything up to date.
 ### 2026-12-15 Task 5 - Documentation status update
 Updated NEXT_STEPS, DEVELOPMENT_LOG and PROJECT_STATE after the Task 4 push. Checked that the commit author uses the GitHub no-reply email.
+
+### Task 6 - Editor extensions and Spring Initializr check
+Installed vscjava.vscode-java-pack and vmware.vscode-boot-dev-pack in VS Code 1.145.2 (also pulled in the Gradle extension, unused). Initializr metadata: default Boot 4.2.0; offered 4.2.0, 4.1.3, 4.0.10 plus snapshots; default Java 17; Java 27, 25, 21 and 17 offered. Decisions D-009 and D-010.
+
+### Task 7 - Generate Spring Boot skeleton
+Generated with curl from start.spring.io (exit code 0, zip 16,317 bytes) into backend/. pom.xml shows Boot 4.1.3, java.version 25, starters webmvc, actuator, validation. mvnw test: BUILD SUCCESS in 22.6 s, 1 test, 0 failures. Warning logged as K-001.
+
+### Task 8 - Run and verify
+Ran the app bound to 127.0.0.1 through the SERVER_ADDRESS environment variable. Health returned 200 UP, unknown path returned 404, and /actuator exposes only health links. Graceful shutdown, and port 8080 was free afterwards.
+
+### Task 9 - Commit skeleton and update docs
+Committed backend/ with mvnw marked executable. Updated README, DECISIONS (D-009 to D-011), PROJECT_STATE, NEXT_STEPS and added TESTING.md.

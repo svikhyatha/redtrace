@@ -9,10 +9,13 @@
 - D-006 The benchmark is a co-equal deliverable. Evaluate against simple baselines (blame the newest commit, a simple rerun heuristic, majority class). Report PR runs and main-branch runs separately. Labels record their source. Hand-label a gold subset of about 100 failures.
 - D-007 Claims policy: no accuracy or uniqueness claim without evidence.
 - D-008 Commit email: use the GitHub no-reply address, set locally in this repository.
+- D-009 Editor: VS Code with Extension Pack for Java and Spring Boot Extension Pack (installed in Task 6). IntelliJ IDEA remains an option later.
+- D-010 Backend skeleton generated with Spring Initializr on 2026-12-15: Spring Boot 4.1.3, Java 25, Maven, jar, group io.github.svikhyatha, artifact redtrace-backend, package io.github.svikhyatha.redtrace, dependencies web (spring-boot-starter-webmvc), actuator, validation. Initializr offered 4.2.0 (its default), 4.1.3 and 4.0.10; its default Java was 17 so 25 is set explicitly. 4.1.3 was chosen over 4.2.0 as a mature patch release; evaluate a 4.2.x upgrade later.
+- D-011 Security: expose only the actuator health endpoint. Any other actuator endpoint needs a recorded reason.
 
 ## Open
 - License (MIT vs Apache-2.0)
-- IDE: VS Code vs IntelliJ IDEA
+- (IDE decided: see D-009)
 - When to add Gradle support
 - Hosting provider (check current pricing and limits when needed)
 - Whether to publish trimmed, redacted log snapshots in the benchmark (needs a licensing and privacy review)

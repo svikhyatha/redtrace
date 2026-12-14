@@ -1,9 +1,9 @@
 # Project state
 
-Last updated: 2026-12-15 (Task 5)
+Last updated: 2026-12-15 (Task 9)
 
 ## Summary
-Redtrace is in Phase 0 (environment and repository setup). No application code exists yet.
+Redtrace is finishing Phase 0. A generated Spring Boot skeleton exists in backend/ (health endpoint only); no Redtrace features are implemented.
 
 ## Environment (verified from command output in Tasks 0-3)
 | Item | Status |
@@ -12,9 +12,9 @@ Redtrace is in Phase 0 (environment and repository setup). No application code e
 | RAM / free disk | 31.7 GB / 688.9 GB free on C: |
 | Git | 2.53.0.windows.2; user.name and user.email set globally |
 | JDK | Oracle JDK 25.0.1 LTS (java and javac 25.0.1) at C:\Program Files\Java\jdk-25; JAVA_HOME not set; newer 25.0.x patches exist |
-| Maven | Not installed globally by design (Maven Wrapper will be used) |
+| Maven | Not installed globally by design; the Maven Wrapper in backend/ downloaded Maven and built the project (verified Task 7) |
 | Node / npm | v24.14.1 / 11.11.0 |
-| Editor | VS Code present (Java extensions not verified) |
+| Editor | VS Code 1.145.2 with Extension Pack for Java and Spring Boot Extension Pack installed (Task 6) |
 | winget | v1.30.320 |
 | GitHub CLI | 2.106.1, logged in as svikhyatha (HTTPS; scopes gist, read:org, repo, workflow) |
 | Docker | Not installed (needed in Phase 1) |
@@ -23,7 +23,7 @@ Redtrace is in Phase 0 (environment and repository setup). No application code e
 | Virtualization | Hypervisor detected and virtualization-based security running; the firmware flag printed False, which is unreliable |
 
 ## Implemented features
-None.
+None (no Redtrace features yet). Skeleton only: Spring Boot 4.1.3 on Java 25 in backend/ with Web, Actuator and Validation. Verified in Tasks 7-8: mvnw test passes (1 test) and /actuator/health returns UP.
 
 ## Repository
 - GitHub: https://github.com/svikhyatha/redtrace (public)
@@ -33,6 +33,7 @@ None.
 ## Known issues
 - JDK patch level is behind the latest 25.0.x.
 - No LICENSE file yet.
+- K-001: Mockito self-attaches a Java agent during tests and the JDK warns that dynamic agent loading will be disallowed in a future release. Fix the Maven test configuration later.
 
 ## Next actions
 See docs/NEXT_STEPS.md.

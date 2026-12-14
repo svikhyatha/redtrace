@@ -23,7 +23,12 @@ A reproducible benchmark of failed GitHub Actions runs from public Java reposito
 
 ## Tech stack (planned; versions verified at setup time)
 
-Java 25, Spring Boot 4.1.x, PostgreSQL 18, React + TypeScript (Vite). Modular monolith with a Postgres-backed job queue. No Kafka or Redis unless measurements justify them.
+Java 25, Spring Boot 4.1.3, PostgreSQL 18, React + TypeScript (Vite). Modular monolith with a Postgres-backed job queue. No Kafka or Redis unless measurements justify them.
+
+## Running the backend skeleton (Windows)
+
+    cd backend
+    .\mvnw.cmd test
 
 ## Documentation
 
