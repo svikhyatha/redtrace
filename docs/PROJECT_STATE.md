@@ -1,6 +1,6 @@
 # Project state
 
-Last updated: 2026-12-14 (Task 4)
+Last updated: 2026-12-15 (Task 5)
 
 ## Summary
 Redtrace is in Phase 0 (environment and repository setup). No application code exists yet.
@@ -28,7 +28,7 @@ None.
 ## Repository
 - GitHub: https://github.com/svikhyatha/redtrace (public)
 - Local path: C:\Users\svikh\dev\redtrace
-- Branch: main
+- Branch: main (first commit 61e12ed, pushed to origin/main)
 
 ## Known issues
 - JDK patch level is behind the latest 25.0.x.

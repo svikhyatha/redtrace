@@ -4,10 +4,10 @@
 Phase 0: environment and repository setup.
 
 ## Last completed
-Task 4: repository skeleton and documentation created (push verification pending when this was written).
+Task 5: status docs updated after Task 4. Task 4 created the public repository and pushed the first commit (61e12ed) to origin/main; verified with git log, git ls-files and gh repo view.
 
 ## Immediate next task
-Task 5: decide the editor/IDE setup for Java, then create the Spring Boot backend skeleton with Spring Initializr (Maven, Java 25, Spring Boot 4.1.x; verify the current version at start.spring.io).
+Task 6: decide the editor/IDE setup for Java, then create the Spring Boot backend skeleton with Spring Initializr (Maven, Java 25, Spring Boot 4.1.x; verify the current version at start.spring.io).
 
 ## Pending (in order)
 1. Design the daily harvester for failed runs. Logs expire, so harvesting should start early.
