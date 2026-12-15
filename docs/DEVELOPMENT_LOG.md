@@ -43,3 +43,6 @@ Appended decision lines were glued to the previous line because the file had no 
 
 ### Task 13 - github-client core
 Added GitHubClientConfig, GitHubClient (single GET), GitHubResponse, RateLimit, GitHubApiException (NotFound, RateLimited, Transient, Client) and SafeUris, plus 17 new tests against a local stub HTTP server. Risk analysis done first: token sent to another host, plain http, token leaked through a redirect, signed log URL in logs, token in error text, rate limit mistaken for a real 403, malformed headers, I/O failures. github-client now has 18 tests and harvester 2; BUILD SUCCESS in 10.75 s on Java 25.0.1. Decisions D-022 and D-023. Known limit: only the delta-seconds form of Retry-After is parsed.
+
+### Task 14 - Retry, rate-limit waiting, pagination
+Added Sleeper, GitHubRequester, RetryPolicy, RetryingRequester, LinkHeader and Paginator with 29 new tests (47 total in github-client). Risk analysis first: retrying non-idempotent or permanent failures, hammering a failing server, rate-limit bans, silent data loss from bad Link headers, token sent to another host through a next link, swallowed interrupts. Decisions D-024 and D-025. BUILD SUCCESS in 6.6 s, no real sleeping. Known limits: silent long waits (retry observer planned), no proactive throttling, only the seconds form of Retry-After.
