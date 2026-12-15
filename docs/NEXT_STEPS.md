@@ -13,7 +13,7 @@ Task 18 and the pilot on alibaba/druid (13 requests, no token): 10 failed runs a
 4. Then the first 20 hand labels and the first baseline result.
 
 ## Open questions
-- Resolved (D-040): the older runs with no jobs never ran. Open now: how common are never-ran runs, push or default-branch failures and reruns across repos? A one-request-per-repo probe answers it (needs the user's approval).
+- Resolved (D-040): the older runs with no jobs never ran. Open now: how common are never-ran runs, push or default-branch failures and reruns across repos? Partly answered by the rerun probes (D-042); the real-rerun rate and never-ran runs beyond druid remain unmeasured. Pilot budget: 38 of 40 used, 2 in reserve.
 - Can any token type download job logs of someone else's public repository? No source confirms it; only a single test can.
 
 ## Not started

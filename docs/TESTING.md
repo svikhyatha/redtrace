@@ -103,3 +103,11 @@ Totals: github-client 101 tests, harvester 51 tests, BUILD SUCCESS.
 | Direct request to the job-log endpoint (alibaba/druid job) | Unknown | HTTP 403, body Must have admin rights to Repository., no Location header, 46 of 60 requests remaining | Finding |
 | Harvest of apache/accumulo, 1 run, 6 request cap | Logs download or are refused | Refused with the same 403 and message, 4 requests used, report now prints GitHub's message | Finding |
 Pilot budget used: 18 of 40 requests (13 + 1 diagnostic + 4).
+
+### Live pilots P-003 and P-004 (2026-12-15, no token)
+| ID | Check | Expected | Actual | Status |
+|---|---|---|---|---|
+| P-003 | Rerun probe: newest 100 runs of 10 repositories, 1 request each, existing github-client, throwaway program outside the repository | Rerun fields exposed in the runs list | 10 of 10 repositories returned runs, 0 errors; 7 repositories had runs with run_attempt above 1 (140 runs, all with previous_attempt_url); final conclusions success 100, failure 26, cancelled 14; repositories with at least 5 reruns: dubbo 55, skywalking 43, zookeeper 28 | Pass |
+| P-004 | Attempt 1 of 6 rerun runs (6 job lists, then 3 run objects and 1 attempt 2 job list) | Attempt 1 failed in real reruns | 1 real fail-then-pass (zookeeper website-site); attempt 1 was action_required for 3 runs (approval artifacts); 2 more had no jobs; flaky labels established: 0 | Finding |
+Requests: 20 (10 + 6 + 4); pilot budget used 38 of 40. GitHub's own hourly counter showed 6 more requests than ours, probably other traffic on the same IP (unverified).
+Limits: repositories chosen by hand; newest-100 windows span 0.0 to 132.8 days; 6 sampled runs are not a rate.

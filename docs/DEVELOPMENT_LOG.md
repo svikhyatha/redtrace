@@ -68,3 +68,6 @@ Reproduced with one direct request and one run on a second repository: GitHub re
 
 ### Never-ran runs
 A screenshot of one old druid run plus a local check of all 11 stored runs showed that 7 of the 10 listed druid failures never ran (fork pull requests that expired after 30 days, no jobs). Retracted the earlier worry that job data expires early, and corrected the data counts: 4 runs really failed (9 failed jobs, all in the Maven build step, all fork pull requests). Decisions D-040 and D-041.
+
+### Rerun probes
+Two throwaway probes (no code added to the repository) showed that run_attempt above 1 is mostly an approval artifact for fork pull requests: attempt 1 is action_required with zero jobs. Only 1 of 6 sampled runs was a real fail-then-pass, so the earlier count of 140 reruns overstates the rerun signal. Retracted a reasoning step about dubbo (a listing only shows each run's final attempt). Decision D-042. Pilot budget 38 of 40 used.
