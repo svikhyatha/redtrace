@@ -1,6 +1,6 @@
 # Project state
 
-Last updated: 2026-12-15 (Task 17)
+Last updated: 2026-12-15 (Task 18 and pilot)
 
 ## Summary
 Redtrace is finishing Phase 0. A generated Spring Boot skeleton exists in backend/ (health endpoint only); no Redtrace features are implemented.
@@ -31,10 +31,10 @@ None (no Redtrace features yet). Skeleton only: Spring Boot 4.1.3 on Java 25 in 
 - Branch: main (first commit 61e12ed, pushed to origin/main)
 
 ## Build layout
-Root Maven reactor (pom.xml, Maven Wrapper) builds github-client and harvester on Java 25 (verified Task 12). backend/ is still a standalone Spring Boot project with its own wrapper and is not part of the reactor yet. github-client has the core single-request GET (Task 13: headers, rate-limit parsing, error mapping, no redirects); Task 14 added pagination (Paginator, LinkHeader) and retry (RetryingRequester, RetryPolicy, Sleeper); Task 15 added WaitListener and WaitEvent, BudgetedRequester and ThrottlingRequester; Task 16 added LogDownloader, LogLocationPolicy, LogStatus, LogDownloadResult and GitHubPaths. Task 17 added SecretScanner to the harvester module (findings carry only kind, confidence and line; HIGH means quarantine). The harvester storage pipeline (layout, manifest, deduplication, checkpoints) is not implemented. Use new RetryingRequester(client::get, policy) to combine them. harvester has only a banner.
+Root Maven reactor (pom.xml, Maven Wrapper) builds github-client and harvester on Java 25 (verified Task 12). backend/ is still a standalone Spring Boot project with its own wrapper and is not part of the reactor yet. github-client has the core single-request GET (Task 13: headers, rate-limit parsing, error mapping, no redirects); Task 14 added pagination (Paginator, LinkHeader) and retry (RetryingRequester, RetryPolicy, Sleeper); Task 15 added WaitListener and WaitEvent, BudgetedRequester and ThrottlingRequester; Task 16 added LogDownloader, LogLocationPolicy, LogStatus, LogDownloadResult and GitHubPaths. Task 17 added SecretScanner to the harvester module (findings carry only kind, confidence and line; HIGH means quarantine). Task 18 added the harvester pipeline (ArtifactStore, RepoHarvester, HarvestOptions, HarvestSummary, Json and the command line in HarvesterMain): one repository per run, filesystem-as-state storage, resumable. Use new RetryingRequester(client::get, policy) to combine them. Not implemented: rerun-attempt collection (needed for flaky labels), repository selection, scheduling.
 
 ## Data
-No datasets downloaded, no GitHub token created, no harvest run. Harvester design is in docs/HARVESTER_DESIGN.md.
+No datasets downloaded and no GitHub token created. One unauthenticated pilot harvest: alibaba/druid (id 2700159), 10 failed runs and 10 job lists, 0 logs (HTTP 403 without a token), 0.2 MB in C:\Users\svikh\redtrace-data. Harvester design is in docs/HARVESTER_DESIGN.md.
 
 ## Known issues
 - JDK patch level is behind the latest 25.0.x.

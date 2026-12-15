@@ -57,3 +57,8 @@ Added GitHubPaths, LogLocationPolicy, LogStatus, LogDownloadResult and LogDownlo
 
 ### Task 17 - Secret scanner
 Added SecretScanner to the harvester module with 17 tests (harvester 19, github-client 93). Risk analysis first: the scanner leaking what it finds, a secret on a window boundary, slow input, noise from masked or placeholder values, over-quarantining, memory growth, invalid bytes, redaction mangling text. Decisions D-032 to D-034. Passed on the first run; BUILD SUCCESS in 6.2 s. Known limits: unknown formats, obfuscated and line-split secrets are missed; MEDIUM thresholds are untuned.
+
+### Task 18 - Lean storage pipeline, command line and unauthenticated pilot
+Applied a critique of the previous days: too much safety plumbing before any real data. Cut the separate manifest and checkpoint files (the filesystem is the state), kept atomic writes, the byte cap, the secret scan and the request budget. Added ArtifactStore, Json, HarvestOptions, HarvestSummary, RepoHarvester, a real HarvesterMain, three new path builders, and 29 tests (github-client 96, harvester 48). Built and tested on the first run, no failures. Pinned maven-jar-plugin to 3.5.1 after Maven warned about the missing version.
+Pilot on alibaba/druid without a token: 13 requests, 10 failed runs and 10 job lists stored, log download refused with HTTP 403 (not a rate limit). 7 of the 10 newest failed runs (about 40 to 57 days old) had no job lists; cause unknown. Decisions D-035 to D-037.
+Honest scoreboard: infrastructure complete for one repository; real data is 10 run records and 10 job lists; 0 logs, 0 labels, 0 benchmark results.

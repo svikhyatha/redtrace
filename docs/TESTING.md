@@ -67,3 +67,25 @@ Run with .\mvnw.cmd test at the repository root. All fake secrets are assembled 
 | T-019 | SecretScannerTest (17 tests): clean Maven log has no findings; both GitHub token formats; AWS access key ID; private key blocks; JWT needs review but does not quarantine; URL with embedded password; generic assignment needs review; placeholders, masks and secret expressions ignored; line numbers; result never contains the secret; redaction keeps surrounding text; generic redaction keeps the key name; token across the window boundary found exactly once; 3 MB line scans within the time limit; gzip file with invalid UTF-8; findings capped at 1,000 while counting continues; empty input | Pass | Tests run: 17, Failures: 0 | Pass |
 Totals after Task 17: github-client 93 tests, harvester 19 tests, BUILD SUCCESS.
 Not covered: unknown token formats, obfuscated or line-split secrets, the false-positive rate on real logs (measure in the pilot).
+
+## harvester pipeline tests and the pilot (Task 18)
+Automated tests run with .\mvnw.cmd test at the repository root against a local stub server; no network, no token.
+| ID | Test case | Expected | Actual | Status |
+|---|---|---|---|---|
+| T-020 | GitHubPathsRunsTest (3 tests): repository, failed-runs, jobs and log paths; numeric bounds; bad names rejected without echoing them | Pass | Tests run: 3, Failures: 0 | Pass |
+| T-021 | ArtifactStoreTest (4 tests): atomic write that never overwrites; stale .part file replaced; non-positive IDs and bad stamps rejected; documented layout | Pass | Tests run: 4, Failures: 0 | Pass |
+| T-022 | HarvestOptionsTest (7 tests): defaults; all options; required options; malformed repositories; number bounds; unknown, missing and duplicate options never echo values; token variable name validation | Pass | Tests run: 7, Failures: 0 | Pass |
+| T-023 | RepoHarvesterTest (14 tests): stores repo, runs, jobs and logs with metadata and checksums; second run makes only the listing requests and changes nothing; an interrupted run resumes to the same files as an uninterrupted run; a secret quarantines the log and is never copied into metadata, report or progress; expired log recorded and not requested again; refused log downloads stop further log requests while metadata continues; stored log without metadata recovered with no request; leftover .part files; max-runs limit; unexpected response shape; unknown repository writes nothing; truncated job lists counted; reruns use the attempt number; no token or signed URL in any stored text and no credentials sent to log storage | Pass | Tests run: 14, Failures: 0 | Pass |
+| T-024 | HarvesterCliTest (4 tests): invalid arguments give exit code 2 and usage; missing token variable names only the variable; end to end against the stub writes data and one report; exhausted budget gives exit code 3 and a report | Pass | Tests run: 4, Failures: 0 | Pass |
+Totals after Task 18: github-client 96 tests, harvester 48 tests, BUILD SUCCESS.
+
+### Live pilot P-001 (2026-12-15, no token, alibaba/druid)
+| Check | Expected | Actual | Status |
+|---|---|---|---|
+| Repository, runs and jobs endpoints without a token | Work | Worked: 1 repository, 1 runs listing, 10 job listings | Pass |
+| API version 2022-11-28 | Accepted | Accepted | Pass |
+| Log download without a token | Unknown | HTTP 403 with 47 of 60 requests remaining, so not a rate limit; further log requests were skipped | Finding |
+| Requests used | at most 40 | 13 | Pass |
+| Stored | runs, jobs | 10 runs, 10 job lists, 0 logs, 0.2 MB | Pass |
+| Failed runs with job lists | all | 3 of 10; the 7 older ones (about 40 to 57 days) returned none, cause unknown | Open |
+Not verified: real redirect format, real log sizes, the secret scan on real logs, the rate-limit headers on a 403 for logs.

@@ -1,25 +1,25 @@
 # Next steps
 
 ## Current phase
-Phase 0: environment and repository setup.
+Data collection. Task 18 (lean storage pipeline and command line) and the unauthenticated pilot are done.
 
 ## Last completed
-Task 17: harvester SecretScanner with 17 new tests (19 in harvester). Task 16: github-client log download with 28 new tests (93 in github-client). Task 15: wait listener, request budget and proactive throttling with 18 new tests (65 in github-client). Task 14: github-client retry, rate-limit waiting and pagination with 29 new tests (47 in github-client). Task 13: github-client core (single GET, headers, rate-limit parsing, error mapping, no redirects, secret-safe messages) with 17 stub-server tests passing. Task 12: Maven reactor with github-client and harvester modules created and verified on Java 25 (backend untouched). Task 11: harvester design, dataset license review and decisions D-012 to D-020 documented. Earlier, Task 8: Spring Boot skeleton verified (test passes, /actuator/health returns UP). Task 9: skeleton and docs committed. Earlier, Task 5: status docs updated after Task 4. Task 4 created the public repository and pushed the first commit (61e12ed) to origin/main; verified with git log, git ls-files and gh repo view.
+Task 18 and the pilot on alibaba/druid (13 requests, no token): 10 failed runs and 10 job lists stored (0.2 MB), 0 logs because the log endpoint returned HTTP 403 without a token. Tests: github-client 96, harvester 48, BUILD SUCCESS.
 
-## Immediate next task
-Task 18: harvester storage pipeline: folder layout under the data folder, an append-only JSONL manifest with checksums and the quarantine flag, deduplication by (repo_id, run_id, run_attempt, job_id), and resumable checkpoints that survive a kill. Tested with temporary folders and fakes; no network and no token. Then the live pilot (needs your separate approval).
+## Immediate next steps
+1. Decision for the user: create a read-only fine-grained token (Public repositories read-only, no other permissions, 30 day expiry, kept only in an environment variable)? Nothing is created yet.
+2. Optional, inside the approved pilot budget: a second unauthenticated run (at most 25 requests) to find out which failed runs still have job lists (the age boundary).
+3. First real harvest of one repository with logs. Then look at real log sizes, the secret scan on real logs and the failure types.
+4. Then the first 20 hand labels and the first baseline result.
 
-## Pending (in order)
-1. Harvester pipeline with stub-server tests, then the unauthenticated live pilot (needs approval). No token and no dataset download without approval.
-2. Phase 1: WSL, Docker Desktop, PostgreSQL 18 in Docker, Flyway migrations, Testcontainers.
-3. Create docs/ARCHITECTURE.md, docs/TESTING.md and a full risk register once there is content.
-4. Choose a LICENSE.
+## Open questions
+- Why do older failed runs (about 40 to 57 days) return no jobs? This decides the harvest cadence.
+- Does a fine-grained public read-only token allow downloading Actions logs?
 
-## Blockers
-None.
+## Not started
+Rerun-attempt collection for flaky labels, repository selection, scheduling, database work, backend features, frontend.
 
-## Outstanding risks
-- Scarce ground-truth labels: start labeling early.
-- GitHub rate limits and expiring log links.
+## Risks
+- Job and log data may expire sooner than 90 days (unconfirmed).
+- Scarce ground-truth labels: start labeling as soon as logs exist.
 - Beginner pace on Spring Boot and React.
-- Scope creep: keep the excluded list firm.
