@@ -38,6 +38,7 @@ final class HarvestSummary {
     int logsNeedReview;
     boolean logsBlocked;
     int logsBlockedStatus;
+    String logsBlockedDetail = "";
 
     String stoppedEarly;
     boolean budgetStop;
@@ -71,8 +72,8 @@ final class HarvestSummary {
                 logsTooLarge, logsFailed, logsSkippedBlocked);
         add(text, "Secret scan: %d quarantined, %d need review", logsQuarantined, logsNeedReview);
         if (logsBlocked) {
-            add(text, "Log downloads were refused with HTTP %d. Either the logs need authentication or an "
-                    + "undetected rate limit applied; compare with the rate-limit line below.", logsBlockedStatus);
+            add(text, "Log downloads were refused with HTTP %d (%s). This is not a rate limit if the quota line below still shows remaining requests."
+                    , logsBlockedStatus, logsBlockedDetail.isEmpty() ? "no detail from GitHub" : logsBlockedDetail);
         }
         if (stoppedEarly != null) {
             add(text, "Stopped early: %s", stoppedEarly);

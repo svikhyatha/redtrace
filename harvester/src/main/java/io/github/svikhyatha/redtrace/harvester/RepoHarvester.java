@@ -202,6 +202,7 @@ final class RepoHarvester {
         } catch (GitHubApiException.Client e) {
             s.logsBlocked = true;
             s.logsBlockedStatus = e.status();
+            s.logsBlockedDetail = e.getMessage() == null ? "" : e.getMessage();
             progress.accept("job " + jobId + ": log download refused (HTTP " + e.status()
                     + "); not trying further logs, metadata collection continues");
             return;

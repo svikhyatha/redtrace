@@ -10,6 +10,8 @@ import java.time.Duration;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Minimal GitHub REST client: one GET at a time, no redirects, no retries (added in later tasks).
@@ -120,7 +122,35 @@ public final class GitHubClient {
         if (status >= 500) {
             throw new GitHubApiException.Transient(message, status);
         }
-        throw new GitHubApiException.Client(message, status);
+        throw new GitHubApiException.Client(message + errorDetail(body), status);
+    }
+
+    /** GitHub's own error text from the JSON "message" field, cleaned and capped. Never the whole body. */
+    private static final Pattern ERROR_MESSAGE = Pattern.compile("\"message\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.){0,300})");
+
+    private static String errorDetail(String body) {
+        Matcher matcher = ERROR_MESSAGE.matcher(body);
+        if (!matcher.find()) {
+            return "";
+        }
+        String text = matcher.group(1)
+                .replace("\\\"", "\"")
+                .replace("\\\\", "\\")
+                .replace("\\n", " ")
+                .replace("\\r", " ")
+                .replace("\\t", " ");
+        StringBuilder clean = new StringBuilder();
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c >= 0x20 && c != 0x7f) {
+                clean.append(c);
+            }
+        }
+        String result = clean.toString().strip();
+        if (result.length() > 200) {
+            result = result.substring(0, 200) + "...";
+        }
+        return result.isEmpty() ? "" : ": " + result;
     }
 
     private static boolean looksRateLimited(String body, HttpHeaders headers, Optional<RateLimit> rateLimit) {

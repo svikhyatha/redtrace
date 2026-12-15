@@ -25,7 +25,7 @@ Headers: Accept application/vnd.github+json and a pinned X-GitHub-Api-Version va
 | Jobs per attempt | /repos/{owner}/{repo}/actions/runs/{run_id}/attempts/{n}/jobs | per_page max 100 |
 | Job log | /repos/{owner}/{repo}/actions/jobs/{job_id}/logs | 302 redirect, link expires after 1 minute |
 | Budget check | /rate_limit | Does not count against the primary limit |
-Authentication: the pilot is unauthenticated (60 requests per hour; docs say public resources can be read without authentication). A full harvest needs a token: fine-grained personal access token, Public repositories (read-only), no extra permissions, short expiry. Not created and not approved yet. The gh login token (repo and workflow scopes) must never be used. If a fine-grained token cannot read public Actions logs, the fallback is a classic token with no scopes, to be discussed before creating it.
+Authentication: the pilot is unauthenticated (60 requests per hour; docs say public resources can be read without authentication; this holds for runs and jobs but NOT for job logs, which returned HTTP 403 on two repositories, see D-038). A full harvest needs a token: fine-grained personal access token, Public repositories (read-only), no extra permissions, short expiry. Not created and not approved yet. The gh login token (repo and workflow scopes) must never be used. If a fine-grained token cannot read public Actions logs, the fallback is a classic token with no scopes, to be discussed before creating it.
 Retention facts: logs and artifacts are kept 90 days by default; public repos can set 1 to 90 days; from 2026-10-01 the same limit applies to workflow runs, checks and statuses.
 
 ## 4. Pipeline rules

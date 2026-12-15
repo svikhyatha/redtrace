@@ -89,3 +89,17 @@ Totals after Task 18: github-client 96 tests, harvester 48 tests, BUILD SUCCESS.
 | Stored | runs, jobs | 10 runs, 10 job lists, 0 logs, 0.2 MB | Pass |
 | Failed runs with job lists | all | 3 of 10; the 7 older ones (about 40 to 57 days) returned none, cause unknown | Open |
 Not verified: real redirect format, real log sizes, the secret scan on real logs, the rate-limit headers on a 403 for logs.
+
+## unauthenticated log 403 investigation (2026-12-15)
+| ID | Test case | Expected | Actual | Status |
+|---|---|---|---|---|
+| T-025 | GitHubClientErrorDetailTest (5 tests): GitHub's message appended without the rest of the body; query string never in the message; very long message truncated; escaped newlines and quotes cleaned; body without a message adds nothing | Pass | Tests run: 5, Failures: 0 (first run found a regex bug that dropped long messages; fixed) | Pass |
+| T-026 | HarvestSummaryTest (3 tests): refused log downloads name the status and GitHub's message; no detail says so; no refusal line without a refusal | Pass | Tests run: 3, Failures: 0 | Pass |
+Totals: github-client 101 tests, harvester 51 tests, BUILD SUCCESS.
+
+### Live pilot P-002 (2026-12-15, no token)
+| Check | Expected | Actual | Status |
+|---|---|---|---|
+| Direct request to the job-log endpoint (alibaba/druid job) | Unknown | HTTP 403, body Must have admin rights to Repository., no Location header, 46 of 60 requests remaining | Finding |
+| Harvest of apache/accumulo, 1 run, 6 request cap | Logs download or are refused | Refused with the same 403 and message, 4 requests used, report now prints GitHub's message | Finding |
+Pilot budget used: 18 of 40 requests (13 + 1 diagnostic + 4).
