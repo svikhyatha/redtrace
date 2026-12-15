@@ -87,7 +87,7 @@ Totals after Task 18: github-client 96 tests, harvester 48 tests, BUILD SUCCESS.
 | Log download without a token | Unknown | HTTP 403 with 47 of 60 requests remaining, so not a rate limit; further log requests were skipped | Finding |
 | Requests used | at most 40 | 13 | Pass |
 | Stored | runs, jobs | 10 runs, 10 job lists, 0 logs, 0.2 MB | Pass |
-| Failed runs with job lists | all | 3 of 10; the 7 older ones (about 40 to 57 days) returned none, cause unknown | Open |
+| Failed runs with job lists | all | 3 of 10; the 7 older ones (about 40 to 57 days) returned none: they never ran (fork pull requests that expired after 30 days waiting for approval), see D-040 | Explained |
 Not verified: real redirect format, real log sizes, the secret scan on real logs, the rate-limit headers on a 403 for logs.
 
 ## unauthenticated log 403 investigation (2026-12-15)

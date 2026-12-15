@@ -13,7 +13,7 @@ Task 18 and the pilot on alibaba/druid (13 requests, no token): 10 failed runs a
 4. Then the first 20 hand labels and the first baseline result.
 
 ## Open questions
-- Why do older failed runs (about 40 to 57 days) return no jobs? This decides the harvest cadence.
+- Resolved (D-040): the older runs with no jobs never ran. Open now: how common are never-ran runs, push or default-branch failures and reruns across repos? A one-request-per-repo probe answers it (needs the user's approval).
 - Can any token type download job logs of someone else's public repository? No source confirms it; only a single test can.
 
 ## Not started

@@ -65,3 +65,6 @@ Honest scoreboard: infrastructure complete for one repository; real data is 10 r
 
 ### Unauthenticated 403 investigation
 Reproduced with one direct request and one run on a second repository: GitHub returns 403 Must have admin rights to Repository. for unauthenticated job-log requests on public repositories. Ruled out rate limiting, expired or mishandled redirects and header forwarding. Our code did not cause the 403; the real gap was that response bodies were discarded, so the report had to guess. Added GitHub's message field to client errors (D-039) with 8 tests; the tests caught a regex bug before it mattered. Token options researched with sources; nothing could verify which token type can download logs of someone else's public repository, and no token was created. Decisions D-038 and D-039.
+
+### Never-ran runs
+A screenshot of one old druid run plus a local check of all 11 stored runs showed that 7 of the 10 listed druid failures never ran (fork pull requests that expired after 30 days, no jobs). Retracted the earlier worry that job data expires early, and corrected the data counts: 4 runs really failed (9 failed jobs, all in the Maven build step, all fork pull requests). Decisions D-040 and D-041.
