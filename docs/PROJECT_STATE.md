@@ -1,6 +1,6 @@
 # Project state
 
-Last updated: 2026-12-15 (Task 16)
+Last updated: 2026-12-15 (Task 17)
 
 ## Summary
 Redtrace is finishing Phase 0. A generated Spring Boot skeleton exists in backend/ (health endpoint only); no Redtrace features are implemented.
@@ -31,7 +31,7 @@ None (no Redtrace features yet). Skeleton only: Spring Boot 4.1.3 on Java 25 in 
 - Branch: main (first commit 61e12ed, pushed to origin/main)
 
 ## Build layout
-Root Maven reactor (pom.xml, Maven Wrapper) builds github-client and harvester on Java 25 (verified Task 12). backend/ is still a standalone Spring Boot project with its own wrapper and is not part of the reactor yet. github-client has the core single-request GET (Task 13: headers, rate-limit parsing, error mapping, no redirects); Task 14 added pagination (Paginator, LinkHeader) and retry (RetryingRequester, RetryPolicy, Sleeper); Task 15 added WaitListener and WaitEvent, BudgetedRequester and ThrottlingRequester; Task 16 added LogDownloader, LogLocationPolicy, LogStatus, LogDownloadResult and GitHubPaths. The secret scanner and the harvester storage pipeline are not implemented. Use new RetryingRequester(client::get, policy) to combine them. harvester has only a banner.
+Root Maven reactor (pom.xml, Maven Wrapper) builds github-client and harvester on Java 25 (verified Task 12). backend/ is still a standalone Spring Boot project with its own wrapper and is not part of the reactor yet. github-client has the core single-request GET (Task 13: headers, rate-limit parsing, error mapping, no redirects); Task 14 added pagination (Paginator, LinkHeader) and retry (RetryingRequester, RetryPolicy, Sleeper); Task 15 added WaitListener and WaitEvent, BudgetedRequester and ThrottlingRequester; Task 16 added LogDownloader, LogLocationPolicy, LogStatus, LogDownloadResult and GitHubPaths. Task 17 added SecretScanner to the harvester module (findings carry only kind, confidence and line; HIGH means quarantine). The harvester storage pipeline (layout, manifest, deduplication, checkpoints) is not implemented. Use new RetryingRequester(client::get, policy) to combine them. harvester has only a banner.
 
 ## Data
 No datasets downloaded, no GitHub token created, no harvest run. Harvester design is in docs/HARVESTER_DESIGN.md.

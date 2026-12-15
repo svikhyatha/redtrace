@@ -54,3 +54,6 @@ Plan correction: the live pilot needs four more tasks first: log download (16), 
 
 ### Task 16 - Log download
 Added GitHubPaths, LogLocationPolicy, LogStatus, LogDownloadResult and LogDownloader with 28 new tests (93 in github-client, harvester 2). Risk analysis first: token sent to the storage host, signed URL in logs, redirect to a private or local address, path injection through repository names, oversized or compressed-bomb logs, half-written files, expired links, temporary failures recorded as a property of the log, repeated downloads. Decisions D-029 to D-031. Passed on the first run; BUILD SUCCESS in 6.4 s. Known limits: no DNS checks, unusual IP spellings untested, real redirect format unverified until the pilot.
+
+### Task 17 - Secret scanner
+Added SecretScanner to the harvester module with 17 tests (harvester 19, github-client 93). Risk analysis first: the scanner leaking what it finds, a secret on a window boundary, slow input, noise from masked or placeholder values, over-quarantining, memory growth, invalid bytes, redaction mangling text. Decisions D-032 to D-034. Passed on the first run; BUILD SUCCESS in 6.2 s. Known limits: unknown formats, obfuscated and line-split secrets are missed; MEDIUM thresholds are untuned.

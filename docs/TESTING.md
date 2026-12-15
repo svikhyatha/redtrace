@@ -59,3 +59,11 @@ All run with .\mvnw.cmd test at the repository root against a local stub server;
 | T-018 | LogDownloaderTest (16 tests): stores gzip with sizes and checksum; storage request carries no credentials; signed URL absent from results; API 404 and 410 give NOT_FOUND and EXPIRED without contacting storage; storage 404 is UNAVAILABLE and not retried; temporary storage failure retried with a fresh link and backoff; gives up after max attempts with FAILED; declared and streamed oversize give TOO_LARGE with no file; gzip-encoded body stored as one gzip layer; existing target not downloaded again; strict policy rejects a loopback location without contacting it; non-redirect API response is UNAVAILABLE; rate-limited API error propagates; leftover .part file replaced | Pass | Tests run: 16, Failures: 0 | Pass |
 Totals after Task 16: github-client 93 tests, harvester 2 tests, BUILD SUCCESS.
 Not covered: a public host name that resolves to a private address; unusual IP spellings; multi-threaded use; the real GitHub redirect format (verify in the pilot).
+
+## harvester secret scanner tests (Task 17)
+Run with .\mvnw.cmd test at the repository root. All fake secrets are assembled at runtime; no network, no token.
+| ID | Test case | Expected | Actual | Status |
+|---|---|---|---|---|
+| T-019 | SecretScannerTest (17 tests): clean Maven log has no findings; both GitHub token formats; AWS access key ID; private key blocks; JWT needs review but does not quarantine; URL with embedded password; generic assignment needs review; placeholders, masks and secret expressions ignored; line numbers; result never contains the secret; redaction keeps surrounding text; generic redaction keeps the key name; token across the window boundary found exactly once; 3 MB line scans within the time limit; gzip file with invalid UTF-8; findings capped at 1,000 while counting continues; empty input | Pass | Tests run: 17, Failures: 0 | Pass |
+Totals after Task 17: github-client 93 tests, harvester 19 tests, BUILD SUCCESS.
+Not covered: unknown token formats, obfuscated or line-split secrets, the false-positive rate on real logs (measure in the pilot).
