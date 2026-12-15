@@ -46,3 +46,8 @@ Added GitHubClientConfig, GitHubClient (single GET), GitHubResponse, RateLimit, 
 
 ### Task 14 - Retry, rate-limit waiting, pagination
 Added Sleeper, GitHubRequester, RetryPolicy, RetryingRequester, LinkHeader and Paginator with 29 new tests (47 total in github-client). Risk analysis first: retrying non-idempotent or permanent failures, hammering a failing server, rate-limit bans, silent data loss from bad Link headers, token sent to another host through a next link, swallowed interrupts. Decisions D-024 and D-025. BUILD SUCCESS in 6.6 s, no real sleeping. Known limits: silent long waits (retry observer planned), no proactive throttling, only the seconds form of Retry-After.
+
+### Task 15 - Wait listener, request budget, proactive throttling
+Added WaitEvent, WaitListener, RequestBudgetExceededException, BudgetedRequester and ThrottlingRequester, and rewrote RetryingRequester to report waits (behavior unchanged; the 16 existing retry tests passed). 18 new tests, 65 in github-client. Decisions D-026 to D-028.
+Incident: the first build failed with two compile errors in code I had not run: a record component named wait (not allowed in Java) and a missing Optional import in a test. Fixed by renaming the component to delay and adding the import; nothing had been committed. Lesson: compile and run new code before documenting it as verified.
+Plan correction: the live pilot needs four more tasks first: log download (16), secret scanner (17), storage and checkpoints (18).

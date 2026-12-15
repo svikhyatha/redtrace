@@ -38,3 +38,14 @@ All run with .\mvnw.cmd test at the repository root; no network, no token, no re
 | T-010 | LinkHeaderTest (7 tests): next converted to path plus query, percent-encoding kept, next among other relations, last page, missing or blank header, malformed next link fails loudly, unparseable header fails loudly | Pass | Tests run: 7, Failures: 0 | Pass |
 | T-011 | PaginatorTest (6 tests): follows next links in order, single page, page limit throws instead of truncating, loop detected, error on a later page gives no partial result, maxPages validation | Pass | Tests run: 6, Failures: 0 | Pass |
 Totals after Task 14: github-client 47 tests, harvester 2 tests, BUILD SUCCESS.
+
+## github-client wait, budget and throttle tests (Task 15)
+All run with .\mvnw.cmd test at the repository root; no network, no token, no real sleeping.
+| ID | Test case | Expected | Actual | Status |
+|---|---|---|---|---|
+| T-012 | WaitEventTest (2 tests): query and fragment stripped from the path; plain path unchanged | Pass | Tests run: 2, Failures: 0 | Pass |
+| T-013 | RetryingRequesterListenerTest (4 tests): transient retry and rate-limit retry are reported before sleeping with a query-free path; success reports nothing; a failing listener propagates and nothing is slept | Pass | Tests run: 4, Failures: 0 | Pass |
+| T-014 | BudgetedRequesterTest (4 tests): counts failed calls; refuses the request that would exceed the cap; retry never retries an exhausted budget; non-positive cap rejected | Pass | Tests run: 4, Failures: 0 | Pass |
+| T-015 | ThrottlingRequesterTest (8 tests): pass-through when nothing is known; no wait above the reserve; waits until reset at the reserve; no wait if the reset has passed; fails without calling GitHub when the reset is too far; search and core buckets independent; throttle reported with a query-free path; invalid settings rejected | Pass | Tests run: 8, Failures: 0 | Pass |
+Totals after Task 15: github-client 65 tests, harvester 2 tests, BUILD SUCCESS.
+Not covered yet: log download, throttling when the resource header name differs from core or search, multi-threaded use.
