@@ -49,3 +49,13 @@ All run with .\mvnw.cmd test at the repository root; no network, no token, no re
 | T-015 | ThrottlingRequesterTest (8 tests): pass-through when nothing is known; no wait above the reserve; waits until reset at the reserve; no wait if the reset has passed; fails without calling GitHub when the reset is too far; search and core buckets independent; throttle reported with a query-free path; invalid settings rejected | Pass | Tests run: 8, Failures: 0 | Pass |
 Totals after Task 15: github-client 65 tests, harvester 2 tests, BUILD SUCCESS.
 Not covered yet: log download, throttling when the resource header name differs from core or search, multi-threaded use.
+
+## github-client log download tests (Task 16)
+All run with .\mvnw.cmd test at the repository root against a local stub server; no network, no token, no real sleeping.
+| ID | Test case | Expected | Actual | Status |
+|---|---|---|---|---|
+| T-016 | GitHubPathsTest (4 tests): builds the job-logs path; accepts dots, underscores and hyphens; rejects names that could change the path (.., slashes, spaces, empty, ?, #, backslash, %2e%2e, null); rejects non-positive job IDs and never echoes bad input | Pass | Tests run: 4, Failures: 0 | Pass |
+| T-017 | LogLocationPolicyTest (8 tests): public https accepted; plain http, user info, local names, private and loopback literals rejected; test policy allows only loopback; reason never echoes the URL; relative and null rejected | Pass | Tests run: 8, Failures: 0 | Pass |
+| T-018 | LogDownloaderTest (16 tests): stores gzip with sizes and checksum; storage request carries no credentials; signed URL absent from results; API 404 and 410 give NOT_FOUND and EXPIRED without contacting storage; storage 404 is UNAVAILABLE and not retried; temporary storage failure retried with a fresh link and backoff; gives up after max attempts with FAILED; declared and streamed oversize give TOO_LARGE with no file; gzip-encoded body stored as one gzip layer; existing target not downloaded again; strict policy rejects a loopback location without contacting it; non-redirect API response is UNAVAILABLE; rate-limited API error propagates; leftover .part file replaced | Pass | Tests run: 16, Failures: 0 | Pass |
+Totals after Task 16: github-client 93 tests, harvester 2 tests, BUILD SUCCESS.
+Not covered: a public host name that resolves to a private address; unusual IP spellings; multi-threaded use; the real GitHub redirect format (verify in the pilot).
