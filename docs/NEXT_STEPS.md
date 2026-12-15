@@ -4,10 +4,10 @@
 Phase 0: environment and repository setup.
 
 ## Last completed
-Task 12: Maven reactor with github-client and harvester modules created and verified on Java 25 (backend untouched). Task 11: harvester design, dataset license review and decisions D-012 to D-020 documented. Earlier, Task 8: Spring Boot skeleton verified (test passes, /actuator/health returns UP). Task 9: skeleton and docs committed. Earlier, Task 5: status docs updated after Task 4. Task 4 created the public repository and pushed the first commit (61e12ed) to origin/main; verified with git log, git ls-files and gh repo view.
+Task 13: github-client core (single GET, headers, rate-limit parsing, error mapping, no redirects, secret-safe messages) with 17 stub-server tests passing. Task 12: Maven reactor with github-client and harvester modules created and verified on Java 25 (backend untouched). Task 11: harvester design, dataset license review and decisions D-012 to D-020 documented. Earlier, Task 8: Spring Boot skeleton verified (test passes, /actuator/health returns UP). Task 9: skeleton and docs committed. Earlier, Task 5: status docs updated after Task 4. Task 4 created the public repository and pushed the first commit (61e12ed) to origin/main; verified with git log, git ls-files and gh repo view.
 
 ## Immediate next task
-Task 13: implement the github-client core (HTTP, auth header, pagination, rate-limit and retry handling, log redirect download) with tests against a local stub HTTP server. No network access and no token.
+Task 14: github-client pagination (Link header), retry with backoff and rate-limit waiting (injectable clock and sleeper), and log redirect download that never logs the signed URL, all tested against the local stub server. No network access and no token.
 
 ## Pending (in order)
 1. Harvester pipeline with stub-server tests, then the unauthenticated live pilot (needs approval). No token and no dataset download without approval.

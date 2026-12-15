@@ -22,6 +22,8 @@
 - D-019 Pilot is staged: stub-server tests, then a live unauthenticated pilot of at most 40 requests, then a token only with explicit approval. Measured request counts replace all estimates.
 - D-020 Weekly manual harvest to start; limits are configurable (start 100 repos by 60 failed runs; ceiling 150 by 100).
 - D-021 Root Maven reactor (pom.xml) builds github-client and harvester only; backend stays standalone until it needs github-client. Plugin versions are pinned to those the backend build resolved (compiler 3.15.0, surefire 3.5.6, resources 3.5.0) and JUnit comes from junit-bom 6.0.3. Each module has a smoke test that fails below Java 25. IDE metadata files (.classpath, .project, .settings) are git-ignored.
+- D-022 GitHubClient.get rules: the path must start with a single slash and absolute URLs are rejected, so the token only goes to the configured host; https only (http allowed for loopback hosts, used by tests); redirects are never followed and the Location value is hidden from toString; 404 and 410 map to NotFound; 429, or 403 with an exhausted quota, a Retry-After header or a rate-limit message, maps to RateLimited; 5xx and I/O failures map to Transient; other 4xx map to Client; error messages carry only the status, scheme, host and path.
+- D-023 API version header defaults to 2022-11-28 and is configurable. GitHub docs examples show both 2022-11-28 and 2026-03-10. The pilot checks which one the API accepts and records the value used.
 
 ## Open
 - License (MIT vs Apache-2.0)

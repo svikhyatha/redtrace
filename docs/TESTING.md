@@ -21,3 +21,11 @@ Stage 1 stub-server tests and the Stage 2 live unauthenticated pilot are defined
 |---|---|---|---|---|
 | T-005 | github-client JavaVersionTest: JVM is Java 25 or newer | Pass | Tests run: 1, Failures: 0 (Task 12) | Pass |
 | T-006 | harvester HarvesterMainTest: banner names the tool; JVM is Java 25 or newer | Pass | Tests run: 2, Failures: 0 (Task 12) | Pass |
+
+## github-client core tests (Task 13)
+Run with .\mvnw.cmd test at the repository root against a local stub HTTP server (no network, no token).
+| ID | Test case | Expected | Actual | Status |
+|---|---|---|---|---|
+| T-007 | GitHubClientConfigTest (3 tests): reject non-loopback http, user info, query and relative base URLs; accept https and loopback http; toString hides the token and never calls the supplier | Pass | Tests run: 3, Failures: 0 | Pass |
+| T-008 | GitHubClientTest (14 tests): required headers, no Authorization without a token, bearer token when set, rate-limit parsing, malformed rate-limit headers ignored, 404 and 410, 403 with exhausted quota, 429 with Retry-After, plain 403, 5xx, 422, redirect not followed and Location hidden, messages never contain token or query, host-escaping paths rejected, I/O failure | Pass | Tests run: 14, Failures: 0 | Pass |
+Not covered yet: pagination, retry and waiting, log download, Retry-After in HTTP-date form.
