@@ -56,14 +56,14 @@ Layer 2, cause class (a label):
 |---|---|
 | CODE_REGRESSION | Test or compile failure caused by the change under test |
 | FLAKY_TEST | Test that passes and fails on the same code |
-| INFRA_NETWORK | Network or download failure |
+| INFRA_NETWORK | Transient download or network failure: HTTP 429, HTTP 5xx, connection timeout, temporary connectivity failure (see D-043) |
 | INFRA_RUNNER | Out of memory, disk full, runner crash, runner timeout |
-| DEPENDENCY_RESOLUTION | Dependency could not be resolved |
+| DEPENDENCY_RESOLUTION | Dependency artifact, version or repository genuinely missing or unavailable (see D-043) |
 | CONFIG_WORKFLOW | Workflow YAML, permissions, missing secret, startup_failure |
-| EXTERNAL_SERVICE | Third-party service or API rate limit |
+| EXTERNAL_SERVICE | Third-party service the build calls (not a package or tool download) is down or rate-limited |
 | STATIC_ANALYSIS | Lint, style or format check |
 | NOT_A_FAILURE | cancelled, skipped, action_required |
-| UNKNOWN | Evidence is insufficient |
+| UNKNOWN | Evidence is insufficient or ambiguous; never forced into another label |
 Each label also carries label_status (gold = human verified, silver = rule with evidence, candidate = heuristic, unknown) and label_source (rerun_flip, log_pattern, manual) plus evidence pointers.
 Rules:
 - CODE_REGRESSION is never final without human verification (gold). Anything automatic is a candidate.
