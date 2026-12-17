@@ -1,0 +1,54 @@
+# Redtrace B2 keyword baseline, version 1 (frozen).
+# Defined in docs/EVALUATION.md section 6. After the baseline-frozen tag, changes need a decision entry.
+# Matching: case-sensitive substring match. No regex, no case folding.
+# Line filter: a log line is inspected only if it contains at least one FILTER token.
+# Priority: the first class in the PRIORITY line that has a match wins. No match gives UNKNOWN.
+# The official B2 result always uses this fixed priority order.
+# The 120-order priority analysis is a robustness report only. It never replaces the official result,
+# and the best-performing order is never selected.
+# Format: one entry per line as KIND|value. KIND is FILTER, PRIORITY or a class name.
+FILTER|ERROR
+FILTER|Error:
+FILTER|FAIL
+FILTER|Exception
+FILTER|error:
+FILTER|timed out
+FILTER|ETIMEDOUT
+PRIORITY|CONFIG_WORKFLOW,STATIC_ANALYSIS,DEPENDENCY_RESOLUTION,INFRA_NETWORK,CODE_REGRESSION
+CONFIG_WORKFLOW|Invalid workflow file
+CONFIG_WORKFLOW|Unrecognized named-value
+CONFIG_WORKFLOW|Unable to resolve action
+CONFIG_WORKFLOW|Resource not accessible by integration
+CONFIG_WORKFLOW|The workflow is not valid
+STATIC_ANALYSIS|Checkstyle violation
+STATIC_ANALYSIS|Failed during checkstyle execution
+STATIC_ANALYSIS|Failed to execute goal org.apache.maven.plugins:maven-checkstyle-plugin
+STATIC_ANALYSIS|Failed to execute goal org.apache.maven.plugins:maven-pmd-plugin
+STATIC_ANALYSIS|Failed to execute goal com.github.spotbugs:spotbugs-maven-plugin
+STATIC_ANALYSIS|Too many files with unapproved license
+DEPENDENCY_RESOLUTION|Could not resolve dependencies
+DEPENDENCY_RESOLUTION|Could not find artifact
+DEPENDENCY_RESOLUTION|Failed to collect dependencies
+DEPENDENCY_RESOLUTION|Non-resolvable parent POM
+DEPENDENCY_RESOLUTION|npm ERR! code E404
+DEPENDENCY_RESOLUTION|No matching version found for
+INFRA_NETWORK|HTTP response code: 429
+INFRA_NETWORK|Too Many Requests
+INFRA_NETWORK|ETIMEDOUT
+INFRA_NETWORK|Read timed out
+INFRA_NETWORK|Connect timed out
+INFRA_NETWORK|Connection timed out
+INFRA_NETWORK|Connection reset
+INFRA_NETWORK|Connection refused
+INFRA_NETWORK|Temporary failure in name resolution
+INFRA_NETWORK|UnknownHostException
+INFRA_NETWORK|503 Service Unavailable
+INFRA_NETWORK|502 Bad Gateway
+CODE_REGRESSION|COMPILATION ERROR
+CODE_REGRESSION|Compilation failure
+CODE_REGRESSION|cannot find symbol
+CODE_REGRESSION|FAILURE!
+CODE_REGRESSION|There are test failures
+CODE_REGRESSION|AssertionFailedError
+CODE_REGRESSION|AssertionError
+CODE_REGRESSION|Failed tests:
