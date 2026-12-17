@@ -71,3 +71,30 @@ B2 right for the right reason: 9 jobs, 7 runs. B2 class correct but evidence mis
 - Most of the 39 different-cause pairs are easy because the failures are of different classes. The informative ones are few, for example accumulo vs druid Checkstyle (same phrase, different projects), which stayed apart.
 - The ETIMEDOUT group matched because the three excerpts are the same line with nothing volatile in it. So this check barely exercises the normalizer. It says nothing about timestamps or ids inside real evidence lines, and nothing about the same failure splitting across commits through line numbers. Set A has no such pair.
 - That excerpt is a generic one-line message. Two different hosts timing out with the same line would merge. The analyzer's richer evidence is expected to separate them. This is to be tested on Set B.
+
+## Run 3: analyzer v0 (A0) on Set A
+
+- Date: 2026-12-18
+- Code: commit 4ec640f (A0 draft rules, frozen at that commit, not tuned on Set A)
+- Console output kept outside git: redtrace-data/run3-baselines.txt. The B0, B1, B2 and run 2 fingerprint sections are identical to run 2 (compared line by line, 0 lines changed).
+
+### Counts (A0 vs B2, same Set A)
+
+| | B2 | A0 |
+|---|---|---|
+| Class correct | 11 of 11 jobs, 9 of 9 runs | 11 of 11 jobs, 9 of 9 runs |
+| Evidence hit | 9 of 10 jobs, 7 of 8 runs | 10 of 10 jobs, 8 of 8 runs |
+| Right for the right reason | 9 jobs, 7 runs | 10 jobs, 8 runs |
+| Accidental (class right, evidence miss) | 1 job, 1 run | 0 jobs, 0 runs |
+| Mean excerpt length | 1.00 lines | 1.80 lines |
+| Fingerprint groups | 5 (6 same-cause pairs, 0 false splits; 39 different-cause pairs, 0 false merges) | 5 (same counts, same groups) |
+
+### Limits (read before quoting)
+
+- Set A is a development set. These are counts, not accuracy, and not a held-out result.
+- The class result is a tie with B2. Set A cannot separate them (see D-047).
+- The whole evidence gain is 1 job: zookeeper 49492661000. The A0 CODE_REGRESSION summary-line rule was written because B2 missed that job, so this gain is not a fair test of the rule.
+- A0 excerpts are longer than B2's (1.80 vs 1.00 lines on average). Longer excerpts have more chance to contain the gold phrase. The cap is 10 lines for A0 and 1 line for B2, so the comparison favors A0 by design.
+- The grouping result is identical to B2's. It does not show that A0's richer evidence is better for grouping.
+- DEPENDENCY_RESOLUTION and CONFIG_WORKFLOW still have no real examples. A0's rules for them are untested.
+- A0 matched 4 classes, each with a true example. Whether it holds up on logs written by other people is open until Set B.
