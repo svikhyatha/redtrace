@@ -25,6 +25,9 @@ class EvalMainTest {
         assertTrue(s.contains("B2 is not blind"));
         assertTrue(s.contains("=== B2 excerpt fingerprints on Set A"));
         assertTrue(s.contains("false merges: 0"));
+        assertTrue(s.contains("=== A0 on Set A"));
+        assertTrue(s.contains("=== A0 excerpt fingerprints on Set A"));
+        assertTrue(s.contains("A0 draft rules are frozen"));
         assertTrue(s.contains("hit: 1 of 1 jobs, 1 of 1 runs"));
         assertTrue(!s.contains("%"));
     }

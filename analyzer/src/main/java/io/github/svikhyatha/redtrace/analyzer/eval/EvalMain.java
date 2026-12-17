@@ -1,5 +1,6 @@
 package io.github.svikhyatha.redtrace.analyzer.eval;
 
+import io.github.svikhyatha.redtrace.analyzer.analysis.Analyzer;
 import io.github.svikhyatha.redtrace.analyzer.baseline.AlwaysUnknownBaseline;
 import io.github.svikhyatha.redtrace.analyzer.baseline.FirstErrorLineBaseline;
 import io.github.svikhyatha.redtrace.analyzer.baseline.KeywordBaseline;
@@ -26,7 +27,7 @@ public final class EvalMain {
         out.print(render(jobs, rules));
     }
 
-    /** The whole text report: B0, B1, B2 and the B2 robustness section. */
+    /** The whole text report: B0, B1, B2, the B2 robustness section, the fingerprint checks and A0. */
     public static String render(List<SetAJob> jobs, KeywordRules rules) {
         KeywordBaseline b2 = new KeywordBaseline(rules);
         StringBuilder sb = new StringBuilder();
@@ -35,7 +36,10 @@ public final class EvalMain {
         List<JobOutcome> b2Outcomes = Scorer.run(jobs, b2, 1);
         sb.append(Report.format("B2", b2Outcomes, true, true)).append('\n');
         sb.append(B2Robustness.format(B2Robustness.analyze(b2, rules, jobs))).append('\n');
-        sb.append(GroupingCheck.format(GroupingCheck.analyze(b2Outcomes)));
+        sb.append(GroupingCheck.format(GroupingCheck.analyze(b2Outcomes))).append('\n');
+        List<JobOutcome> a0Outcomes = Scorer.run(jobs, new Analyzer(), 10);
+        sb.append(Report.format("A0", a0Outcomes, true, true)).append('\n');
+        sb.append(GroupingCheck.format("A0", GroupingCheck.analyze(a0Outcomes)));
         return sb.toString();
     }
 }

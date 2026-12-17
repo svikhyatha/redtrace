@@ -15,6 +15,11 @@ public final class Report {
     public static final String NOT_BLIND =
             "Note: B2 is not blind. Its authors had read the Set A logs. Set A is a development set.\n";
 
+    public static final String A0_NOTE =
+            "Note: A0 draft rules are frozen at the commit that added them and were not tuned on Set A. "
+                    + "The CODE_REGRESSION summary-line rule was motivated by the B2 miss on zookeeper 49492661000, "
+                    + "so Set A cannot fairly test it. Set A is a development set.\n";
+
     private Report() {}
 
     public static String format(String name, List<JobOutcome> outs, boolean scoreClass, boolean scoreEvidence) {
@@ -34,6 +39,8 @@ public final class Report {
         perJob(sb, outs, scoreClass, scoreEvidence);
         if (name.equals("B2")) {
             sb.append(NOT_BLIND);
+        } else if (name.equals("A0")) {
+            sb.append(A0_NOTE);
         }
         return sb.toString();
     }

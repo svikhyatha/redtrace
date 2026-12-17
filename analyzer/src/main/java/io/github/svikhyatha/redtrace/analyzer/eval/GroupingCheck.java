@@ -69,8 +69,12 @@ public final class GroupingCheck {
     }
 
     public static String format(Result r) {
+        return format("B2", r);
+    }
+
+    public static String format(String system, Result r) {
         StringBuilder sb = new StringBuilder();
-        sb.append("=== B2 excerpt fingerprints on Set A (development set; cause = repo + gold phrase, a proxy) ===\n");
+        sb.append("=== ").append(system).append(" excerpt fingerprints on Set A (development set; cause = repo + gold phrase, a proxy) ===\n");
         sb.append("scored jobs with a fingerprint: ").append(r.withFingerprint()).append(" of ").append(r.scoredJobs())
                 .append(" (UNKNOWN jobs and jobs without evidence are excluded)\n");
         sb.append("fingerprint groups: ").append(r.groups().size()).append('\n');
