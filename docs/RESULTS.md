@@ -48,3 +48,26 @@ B2 right for the right reason: 9 jobs, 7 runs. B2 class correct but evidence mis
 - The 120-order priority robustness is empty on Set A: no job matched more than one class (the UNKNOWN job matched none), so all 11 jobs are correct in 120 of 120 orders. It says nothing about priority yet.
 - B2 already gets every Set A class right, so Set A cannot show that the analyzer beats B2 on class. On evidence the possible gain is at most 1 job. See D-047.
 - B1 is evidence only. On the three website-site jobs its first [ERROR] line is an unrelated Maven POM message, not the timeout.
+
+## Run 2: fingerprint grouping check on Set A
+
+- Date: 2026-12-17
+- Code: commit 4865004 (Normalizer, Fingerprint, GroupingCheck)
+- Input: the 1-line excerpts of B2, because the analyzer does not exist yet. So this checks the fingerprint on a stand-in for real evidence lines.
+- Cause proxy: repo plus gold phrase. It gives the 5 distinct causes of EVALUATION.md. The UNKNOWN job has no phrase and is excluded.
+- Console output kept outside git: redtrace-data/run2-baselines.txt. The B0, B1 and B2 sections are identical to run 1 (compared line by line, 0 lines changed).
+
+### Counts
+
+- Scored jobs with a fingerprint: 10 of 10, in 5 groups
+- Same-cause pairs: 6, false splits: 0
+- Different-cause pairs: 39, false merges: 0
+- Groups: accumulo checkstyle (2 jobs, 1 run), druid 429 (2 jobs, 2 runs), druid checkstyle (2 jobs, 1 run), zookeeper website-site ETIMEDOUT (3 jobs, 3 runs), zookeeper test (1 job)
+- ROADMAP check passed: the 3 zookeeper website-site runs share one fingerprint and distinct Set A failures do not
+
+### Limits (read before quoting)
+
+- Set A is a development set. These are counts, not accuracy, and not a held-out result.
+- Most of the 39 different-cause pairs are easy because the failures are of different classes. The informative ones are few, for example accumulo vs druid Checkstyle (same phrase, different projects), which stayed apart.
+- The ETIMEDOUT group matched because the three excerpts are the same line with nothing volatile in it. So this check barely exercises the normalizer. It says nothing about timestamps or ids inside real evidence lines, and nothing about the same failure splitting across commits through line numbers. Set A has no such pair.
+- That excerpt is a generic one-line message. Two different hosts timing out with the same line would merge. The analyzer's richer evidence is expected to separate them. This is to be tested on Set B.
