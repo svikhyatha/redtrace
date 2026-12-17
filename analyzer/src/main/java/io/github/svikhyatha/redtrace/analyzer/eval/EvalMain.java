@@ -1,0 +1,39 @@
+package io.github.svikhyatha.redtrace.analyzer.eval;
+
+import io.github.svikhyatha.redtrace.analyzer.baseline.AlwaysUnknownBaseline;
+import io.github.svikhyatha.redtrace.analyzer.baseline.FirstErrorLineBaseline;
+import io.github.svikhyatha.redtrace.analyzer.baseline.KeywordBaseline;
+import io.github.svikhyatha.redtrace.analyzer.baseline.KeywordRules;
+import java.io.IOException;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.util.List;
+
+/** Runs B0, B1 and B2 on Set A and prints the report to the console. Nothing is written to files. */
+public final class EvalMain {
+    private EvalMain() {}
+
+    public static void main(String[] args) throws IOException {
+        if (args.length != 3) {
+            System.err.println("usage: EvalMain <set-a dir> <fixtures dir> <b2 keyword file>");
+            System.exit(2);
+            return;
+        }
+        List<SetAJob> jobs = SetALoader.load(Path.of(args[0]), Path.of(args[1]));
+        KeywordRules rules = KeywordRules.load(Path.of(args[2]));
+        PrintStream out = new PrintStream(System.out, true, StandardCharsets.UTF_8);
+        out.print(render(jobs, rules));
+    }
+
+    /** The whole text report: B0, B1, B2 and the B2 robustness section. */
+    public static String render(List<SetAJob> jobs, KeywordRules rules) {
+        KeywordBaseline b2 = new KeywordBaseline(rules);
+        StringBuilder sb = new StringBuilder();
+        sb.append(Report.format("B0", Scorer.run(jobs, new AlwaysUnknownBaseline(), 0), true, false)).append('\n');
+        sb.append(Report.format("B1", Scorer.run(jobs, new FirstErrorLineBaseline(), 1), false, true)).append('\n');
+        sb.append(Report.format("B2", Scorer.run(jobs, b2, 1), true, true)).append('\n');
+        sb.append(B2Robustness.format(B2Robustness.analyze(b2, rules, jobs)));
+        return sb.toString();
+    }
+}
