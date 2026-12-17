@@ -23,6 +23,8 @@ class EvalMainTest {
         assertTrue(s.contains("=== B2 on Set A"));
         assertTrue(s.contains("=== B2 competing matches and priority robustness"));
         assertTrue(s.contains("B2 is not blind"));
+        assertTrue(s.contains("=== B2 excerpt fingerprints on Set A"));
+        assertTrue(s.contains("false merges: 0"));
         assertTrue(s.contains("hit: 1 of 1 jobs, 1 of 1 runs"));
         assertTrue(!s.contains("%"));
     }

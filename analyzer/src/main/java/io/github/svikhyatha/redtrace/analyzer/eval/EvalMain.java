@@ -32,8 +32,10 @@ public final class EvalMain {
         StringBuilder sb = new StringBuilder();
         sb.append(Report.format("B0", Scorer.run(jobs, new AlwaysUnknownBaseline(), 0), true, false)).append('\n');
         sb.append(Report.format("B1", Scorer.run(jobs, new FirstErrorLineBaseline(), 1), false, true)).append('\n');
-        sb.append(Report.format("B2", Scorer.run(jobs, b2, 1), true, true)).append('\n');
-        sb.append(B2Robustness.format(B2Robustness.analyze(b2, rules, jobs)));
+        List<JobOutcome> b2Outcomes = Scorer.run(jobs, b2, 1);
+        sb.append(Report.format("B2", b2Outcomes, true, true)).append('\n');
+        sb.append(B2Robustness.format(B2Robustness.analyze(b2, rules, jobs))).append('\n');
+        sb.append(GroupingCheck.format(GroupingCheck.analyze(b2Outcomes)));
         return sb.toString();
     }
 }
