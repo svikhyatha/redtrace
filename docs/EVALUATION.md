@@ -44,12 +44,12 @@ For every system that outputs both a class and an excerpt, report this table (jo
 - B0: always UNKNOWN. Class only.
 - B1: evidence only, no class. The excerpt is the first line containing [ERROR]. Scored on evidence-hit only.
 - B2: keyword rules, class and evidence.
-  - Input: only lines containing ERROR, FAIL, Exception, error:, timed out or ETIMEDOUT (after cleanup).
+  - Input: only lines containing ERROR, Error:, FAIL, Exception, error:, timed out or ETIMEDOUT (after cleanup).
   - A fixed keyword list per class. Keywords must be failure text, never bare numbers or product names.
-  - Fixed class priority order: CONFIG_WORKFLOW, STATIC_ANALYSIS, DEPENDENCY_RESOLUTION, INFRA_NETWORK, CODE_REGRESSION. The first class with a match is chosen and its first matching line is the excerpt. No match gives UNKNOWN.
+  - Fixed class priority order: CONFIG_WORKFLOW, STATIC_ANALYSIS, DEPENDENCY_RESOLUTION, INFRA_NETWORK, CODE_REGRESSION. The first class with a match is chosen and its first matching line is the excerpt. No match gives UNKNOWN. The official B2 result always uses this fixed order. The 120-order analysis is a robustness report only, and the best-performing order is never selected.
   - For every job B2 also records: every class with at least one match (count and first matching line), the chosen class, an unambiguous flag (exactly one class matched), and priority robustness, the share of all 120 priority orders of the five classes that give the correct class.
   - Written from general Maven and CI knowledge and not edited after seeing results. It is not blind: its authors had read the Set A logs. Record this limit with any B2 result.
-  - Frozen by a commit tagged baseline-frozen that contains the keyword file only.
+  - The keyword list is eval/baselines/b2-keywords.txt. Frozen by a commit tagged baseline-frozen that contains that file only.
 - The analyzer must beat B2 to claim any value. If it does not, report that.
 
 ## 7. Fingerprint
