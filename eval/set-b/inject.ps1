@@ -19,6 +19,7 @@ foreach ($r in $rows) {
     $dest = Join-Path $Repo $p
     New-Item -ItemType Directory -Force (Split-Path $dest) | Out-Null
     Copy-Item $f.FullName $dest -Force
+    (Get-Item $dest).LastWriteTime = Get-Date
     $rel += $p.Replace("\", "/")
   }
   New-Item -ItemType Directory -Force (Join-Path $Repo "notes") | Out-Null

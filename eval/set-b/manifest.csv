@@ -1,5 +1,5 @@
 case_id,split,class,cause_id,role,fault_label,gold_phrase
-k01,heldout,CODE_REGRESSION,code-types,repeat,String assigned to int (compile error),incompatible types: String cannot be converted to int
+k01,heldout,CODE_REGRESSION,code-types,repeat,String assigned to int (compile error),incompatible types: java.lang.String cannot be converted to int
 k02,heldout,CODE_REGRESSION,code-symbol,first,typo in Map method name (compile error),getOrDefualt
 k03,heldout,CONFIG_WORKFLOW,cfg-java,repeat,impossible Java version,Could not find satisfied version for SemVer '99'
 k04,dev,DEPENDENCY_RESOLUTION,dep-artifact,repeat,nonexistent artifact,commons-lang4
@@ -18,7 +18,7 @@ k16,heldout,DEPENDENCY_RESOLUTION,dep-plugin,first,nonexistent plugin version,ma
 k17,dev,INFRA_NETWORK,net-refused,first,connection refused,Failed to connect to 127.0.0.1 port 9
 k18,heldout,DEPENDENCY_RESOLUTION,dep-version,first,nonexistent library version,99.0.0-jre
 k19,heldout,CONFIG_WORKFLOW,cfg-input,first,setup-java without distribution,Input required and not supplied: distribution
-k20,heldout,CODE_REGRESSION,code-types,first,String assigned to int (compile error),incompatible types: String cannot be converted to int
+k20,heldout,CODE_REGRESSION,code-types,first,String assigned to int (compile error),incompatible types: java.lang.String cannot be converted to int
 k21,dev,INFRA_NETWORK,net-503,first,server answers 503,The requested URL returned error: 503
 k22,heldout,STATIC_ANALYSIS,lint-multivar,first,two variables in one declaration,Each variable declaration must be in its own statement
 k23,heldout,STATIC_ANALYSIS,lint-star,first,star import,Using the '.*' form of import should be avoided
