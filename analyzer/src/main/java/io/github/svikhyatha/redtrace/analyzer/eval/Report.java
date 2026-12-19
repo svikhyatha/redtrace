@@ -23,9 +23,16 @@ public final class Report {
     private Report() {}
 
     public static String format(String name, List<JobOutcome> outs, boolean scoreClass, boolean scoreEvidence) {
+        return format("Set A", name, outs, scoreClass, scoreEvidence);
+    }
+
+    /** Same report for another data set label, for example "Set B dev". "Set A" keeps the original notes. */
+    public static String format(String dataset, String name, List<JobOutcome> outs, boolean scoreClass,
+                                boolean scoreEvidence) {
         Map<String, List<JobOutcome>> runs = groupByRun(outs);
         StringBuilder sb = new StringBuilder();
-        sb.append("=== ").append(name).append(" on Set A (development set; counts only, no accuracy claimed) ===\n");
+        sb.append("=== ").append(name).append(" on ").append(dataset)
+                .append(" (development set; counts only, no accuracy claimed) ===\n");
         sb.append("jobs: ").append(outs.size()).append(", runs: ").append(runs.size()).append('\n');
         if (scoreClass) {
             classSection(sb, outs, runs);
@@ -37,10 +44,13 @@ public final class Report {
             twoByTwo(sb, outs);
         }
         perJob(sb, outs, scoreClass, scoreEvidence);
+        boolean setA = dataset.equals("Set A");
         if (name.equals("B2")) {
-            sb.append(NOT_BLIND);
+            sb.append(setA ? NOT_BLIND : "Note: B2 is not blind. Its keyword rules were written by the same author as these "
+                    + "faults. " + dataset + " is a controlled development set, not real-world data.\n");
         } else if (name.equals("A0")) {
-            sb.append(A0_NOTE);
+            sb.append(setA ? A0_NOTE : "Note: A0 draft rules are frozen at the commit that added them and were not tuned on "
+                    + dataset + ". " + dataset + " is a controlled development set written by the author of the rules.\n");
         }
         return sb.toString();
     }

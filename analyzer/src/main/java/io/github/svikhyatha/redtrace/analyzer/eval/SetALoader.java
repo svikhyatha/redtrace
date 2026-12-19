@@ -147,7 +147,7 @@ public final class SetALoader {
         return data;
     }
 
-    private static String decode(byte[] data, String where) throws IOException {
+    static String decode(byte[] data, String where) throws IOException {
         try {
             String text = StandardCharsets.UTF_8.newDecoder()
                     .onMalformedInput(CodingErrorAction.REPORT)
