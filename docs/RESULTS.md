@@ -98,3 +98,52 @@ B2 right for the right reason: 9 jobs, 7 runs. B2 class correct but evidence mis
 - The grouping result is identical to B2's. It does not show that A0's richer evidence is better for grouping.
 - DEPENDENCY_RESOLUTION and CONFIG_WORKFLOW still have no real examples. A0's rules for them are untested.
 - A0 matched 4 classes, each with a true example. Whether it holds up on logs written by other people is open until Set B.
+
+## Run 4: Set B dev split (B0, B1, B2, A0)
+
+- Date: 2026-12-20
+- Code: commit 9b2ef07 (SetBLoader, SetBMain). A0 rules are unchanged from commit 4ec640f, so A0 was not tuned on Set B.
+- Data: eval/set-b/manifest.csv (split fixed in commit b9f079d before any log existed; gold phrases for k01 and k20 edited in commit f783e7f, see disclosures). 15 dev jobs, 15 runs, 5 classes with 3 jobs each, 10 distinct injected faults. Held-out jobs were not opened by this run and the code refuses to score them.
+- Console output kept outside git: redtrace-data/run4-setb-dev.txt.
+
+### Counts
+
+| | B0 | B1 | B2 | A0 |
+|---|---|---|---|---|
+| Class correct | 0 of 15 jobs | n/a | 9 of 15 jobs, 9 of 15 runs | 9 of 15 jobs, 9 of 15 runs |
+| Evidence hit | n/a | 5 of 15 jobs | 0 of 15 jobs | 8 of 15 jobs, 8 of 15 runs |
+| Class right, evidence hit | n/a | n/a | 0 | 5 |
+| Class right, evidence miss | n/a | n/a | 9 | 4 |
+| Class wrong, evidence hit | n/a | n/a | 0 | 3 |
+| Class wrong, evidence miss | n/a | n/a | 6 | 3 |
+| Mean excerpt length (lines) | 0 | 0.73 | 0.60 | 3.07 |
+| Jobs with a fingerprint | n/a | n/a | 9 of 15 | 15 of 15 |
+| Fingerprint groups | n/a | n/a | 4 | 9 |
+| Same-cause pairs, false splits | n/a | n/a | 3, 0 | 5, 0 |
+| Different-cause pairs, false merges | n/a | n/a | 33, 4 | 100, 2 |
+
+Per class, B2 and A0 are identical: CODE_REGRESSION 3 of 3 jobs (3 of 3 runs), STATIC_ANALYSIS 3 of 3, DEPENDENCY_RESOLUTION 3 of 3, INFRA_NETWORK 0 of 3, CONFIG_WORKFLOW 0 of 3. The six misses are all UNKNOWN predictions. No job matched two classes, so the 120-order B2 priority robustness is empty again (9 correct in all orders, 6 in no order, 0 in some).
+
+### What the fingerprint counts mean
+
+- A0 grouped all 5 same-cause repeat pairs (0 false splits).
+- A0's 2 false merges are the unused-import fault and the braces fault. Their evidence shows only the checkstyle plugin line, which does not name the violated rule. B2 has the same 2 merges plus 2 more (nonexistent artifact vs nonexistent test library version, same generic dependency line).
+- B2 and A0 pair counts are not comparable: B2 only fingerprints the 9 jobs where it names a class and gives a line, A0 fingerprints all 15.
+
+### Limits (read before quoting)
+
+- Dev split of a controlled set: 15 jobs, 10 distinct faults. One person wrote both the faults and the rules. This is not real-world accuracy and not a held-out result.
+- The class result is a tie. Both systems get 0 of 3 on INFRA_NETWORK and CONFIG_WORKFLOW because the Set B messages there (curl failures, an HTTP 503 from curl, a misspelled Maven phase, a missing working directory) match no keyword. That says the keyword lists are narrow, not that those classes are hard.
+- The evidence gap (A0 8 of 15, B2 0 of 15) mixes two effects. B2 returns one line, here usually a summary line such as the test-class result or the plugin goal, not the cause line. A0 returns up to 10 lines (3.07 on average). B2 at equal length was not measured.
+- 3 of A0's 8 evidence hits are in jobs where its class is wrong: the UNKNOWN fallback shows the last lines before the failing step, and the cause line was among them.
+- A0 scored 10 of 10 on Set A evidence but 8 of 15 here. A0 was shaped partly by Set A, so this is the more honest number, but it is still a development split.
+
+### Disclosures about the held-out split
+
+- gold phrases for k01 and k20 (same fault) were edited after the author read their cause line: Maven prints java.lang.String, not String. Only that line (and the 6 or fewer error-like lines printed with it) was read.
+- k02 and k03 were first pushed without their fault because of a timestamp bug in inject.ps1 (same size and same timestamp as the baseline file, so git skipped them). Their first runs were green. The author read the first and last lines of those green logs to diagnose it. The branches were deleted and re-pushed with the fix (commit f783e7f), and the new failing logs were used.
+- No other held-out log was read. The collect script checks phrase presence only (all 30 phrases occur in 1 to 5 lines).
+
+### What follows
+
+A0 stays recorded as it is at commit 4ec640f. Rule changes from here are allowed against the dev split only, as a new version A1, each change logged with the dev miss that motivated it. The held-out split is run once, at M5, with frozen rules.
