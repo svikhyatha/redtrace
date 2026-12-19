@@ -9,12 +9,13 @@
   <version>0.1.0-SNAPSHOT</version>
   <packaging>pom</packaging>
   <name>redtrace-parent</name>
-  <description>Redtrace shared libraries and tools. The Spring Boot backend is not part of this build yet.</description>
+  <description>Redtrace shared libraries, tools and the Spring Boot backend.</description>
 
   <modules>
     <module>github-client</module>
     <module>harvester</module>
     <module>analyzer</module>
+    <module>backend</module>
   </modules>
 
   <properties>
