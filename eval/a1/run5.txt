@@ -1,0 +1,29 @@
+
+## Run 5: A1 on Set B dev and on Set A (2026-12-20)
+
+Code: commit e9138d6 (A1 = AnalyzerV1 and ClassRulesV1; A0 unchanged). Set B dev: `SetBMain ... dev`, output kept outside git in `run5-setb-dev.txt`. Set A: `EvalMain`, output in `run5-seta.txt`. Counts only. B0, B1 and B2 lines are unchanged from Runs 1 and 4 and are not repeated.
+
+**Set B dev (15 jobs, 15 runs, 10 faults).** A1 rules were written after reading the A0 misses on these same jobs (D-049), so this split is no longer blind to A1.
+
+| | A0 (Run 4) | A1 |
+|---|---|---|
+| class correct, jobs | 9 of 15 | 15 of 15 |
+| evidence hit, jobs | 8 of 15 | 15 of 15 |
+| class correct and evidence hit | 5 | 15 |
+| mean excerpt length | 3.07 lines | 1.73 lines |
+| fingerprint groups | 9 | 10 |
+| same-cause pairs / false splits | 5 / 0 | 5 / 0 |
+| different-cause pairs / false merges | 100 / 2 | 100 / 0 |
+
+**Set A (11 jobs, 9 runs), regression check only.** A1: class correct 11 of 11 jobs and 9 of 9 runs; evidence hit 10 of 10 jobs and 8 of 8 runs; mean excerpt 1.80 lines; 5 fingerprint groups; same-cause pairs 6, false splits 0; different-cause pairs 39, false merges 0. These are the same counts as A0 in Run 3. No regression on Set A.
+
+**What this does not show.**
+- 15 of 15 on Set B dev is a fit, not a result. Each A1 change was written against a dev miss, so a perfect dev score is what fitting looks like. It says nothing about unseen logs.
+- B2 was not given the same dev-informed edits, so A1 against B2 on this split is not a fair comparison.
+- Set A was already a development set for A0; its unchanged counts only show A1 did not break it.
+- The false merge that disappeared (lint-unused vs lint-braces) disappeared because A1 now shows the Checkstyle violation line. That is a fix for one known cause, not proof of a general grouping property.
+- Several A1 patterns are single-case rules (for example "with working directory", k29). They may never fire on other logs.
+
+**Disclosures.** No held-out log was read for this run. The held-out faults were written by the same author as the rules, so held-out is "not used for tuning", not "unseen by the author" (D-049). The held-out-informed patterns "Could not resolve host" and "Operation timed out" were deliberately not added.
+
+**What follows.** Further rule edits against these 15 dev jobs would only fit them more, so rule work on dev stops here. A1 is the candidate for the M5 freeze. The held-out split is run once, at M5, with the rules frozen at their commit. Any later rule change is reported separately and never as a held-out result. Next work is the backend skeleton (M3).
