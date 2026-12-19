@@ -51,6 +51,11 @@ public final class Report {
         } else if (name.equals("A0")) {
             sb.append(setA ? A0_NOTE : "Note: A0 draft rules are frozen at the commit that added them and were not tuned on "
                     + dataset + ". " + dataset + " is a controlled development set written by the author of the rules.\n");
+        } else if (name.equals("A1")) {
+            sb.append(setA ? "Note: A1 rules were changed after the A0 results on the Set B dev split were read (D-049). "
+                    + "Set A is a development set; it is only used here to check that A1 did not get worse than A0.\n"
+                    : "Note: A1 rules were changed after the A0 results on the Set B dev split were read (D-049), so "
+                    + "this dev split is no longer blind to A1. No rule was taken from the held-out split.\n");
         }
         return sb.toString();
     }

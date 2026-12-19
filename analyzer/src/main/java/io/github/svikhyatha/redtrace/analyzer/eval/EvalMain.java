@@ -1,6 +1,7 @@
 package io.github.svikhyatha.redtrace.analyzer.eval;
 
 import io.github.svikhyatha.redtrace.analyzer.analysis.Analyzer;
+import io.github.svikhyatha.redtrace.analyzer.analysis.AnalyzerV1;
 import io.github.svikhyatha.redtrace.analyzer.baseline.AlwaysUnknownBaseline;
 import io.github.svikhyatha.redtrace.analyzer.baseline.FirstErrorLineBaseline;
 import io.github.svikhyatha.redtrace.analyzer.baseline.KeywordBaseline;
@@ -39,7 +40,10 @@ public final class EvalMain {
         sb.append(GroupingCheck.format(GroupingCheck.analyze(b2Outcomes))).append('\n');
         List<JobOutcome> a0Outcomes = Scorer.run(jobs, new Analyzer(), 10);
         sb.append(Report.format("A0", a0Outcomes, true, true)).append('\n');
-        sb.append(GroupingCheck.format("A0", GroupingCheck.analyze(a0Outcomes)));
+        sb.append(GroupingCheck.format("A0", GroupingCheck.analyze(a0Outcomes))).append('\n');
+        List<JobOutcome> a1Outcomes = Scorer.run(jobs, new AnalyzerV1(), 10);
+        sb.append(Report.format("A1", a1Outcomes, true, true)).append('\n');
+        sb.append(GroupingCheck.format("A1", GroupingCheck.analyze(a1Outcomes)));
         return sb.toString();
     }
 }

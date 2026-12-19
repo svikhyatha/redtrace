@@ -25,11 +25,13 @@ class SetBMainTest {
                         List.of("[INFO] start", "[WARN] x Unused import - java.util.List",
                                 "[ERROR] Failed to execute goal org.apache.maven.plugins:maven-checkstyle-plugin:3.4.0:check")));
         String s = SetBMain.render(jobs, rules);
-        for (String n : new String[] {"B0", "B1", "B2", "A0"}) {
+        for (String n : new String[] {"B0", "B1", "B2", "A0", "A1"}) {
             assertTrue(s.contains("=== " + n + " on Set B dev"), n);
         }
         assertTrue(s.contains("=== B2 excerpt fingerprints on Set B dev"));
         assertTrue(s.contains("=== A0 excerpt fingerprints on Set B dev"));
+        assertTrue(s.contains("=== A1 excerpt fingerprints on Set B dev"));
+        assertTrue(s.contains("no longer blind to A1"));
         assertTrue(s.contains("=== B2 competing matches and priority robustness"));
         assertTrue(!s.contains("Set A"));
         assertTrue(!s.contains("%"));
