@@ -24,7 +24,7 @@ export type Group = {
 export const MAX_LOG_LENGTH = 1_000_000
 
 async function call<T>(path: string, options?: RequestInit): Promise<T> {
-  const response = await fetch(`/api${path}`, options)
+  const response = await fetch(path, options)
   if (response.status === 404) {
     throw new Error('Not found.')
   }

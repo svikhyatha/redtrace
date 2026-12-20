@@ -1,9 +1,9 @@
 # Project state
 
-Last updated: 2026-12-20 (three React pages)
+Last updated: 2026-12-20 (pages served from the jar)
 
 ## Summary
-M2 and M3 (backend) are done and M4 (React) is in progress. The analyzer library and CLI exist, and the backend has POST /analyses, which stores its result in PostgreSQL (D-050). GET /analyses, GET /analyses/{id} and GET /groups exist (D-051). The three pages exist in frontend/ (D-052, D-053). Next: decide how the built pages are served, then M5.
+M2, M3 (backend) and M4 (React) are done. The analyzer library and CLI exist, and the backend has POST /analyses, which stores its result in PostgreSQL (D-050). GET /analyses, GET /analyses/{id} and GET /groups exist (D-051). The three pages exist in frontend/ (D-052, D-053). The jar serves the pages and the endpoints on port 8080 (D-054). Next: M5.
 
 ## Environment (verified from command output in Tasks 0-3)
 | Item | Status |
