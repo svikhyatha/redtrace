@@ -6,7 +6,7 @@ Redtrace reads the log of a failed GitHub Actions job, shows the lines that expl
 
 ![The recurring failures page, showing a network failure seen twice](docs/images/recurring-failures.png)
 
-**Status:** the app works on a local machine. The final evaluation has not been run yet, so this README makes no claim about how often the analyzer is right.
+**Status:** the app works on a local machine. It was evaluated once on a small held-out set, and the results below are counts from that set, not a claim about CI failures in general.
 
 ## What it does
 
@@ -94,11 +94,22 @@ Neither command needs a database. The Java tests that run real SQL are skipped u
 The analyzer is compared with simple baselines, including a keyword list that was frozen before the analyzer rules were written.
 
 - **Set A:** 11 real failed jobs from public repositories, labeled by hand by one person. Used during development.
-- **Set B:** 20 faults injected on purpose into a small repository, giving 30 runs. Half of the faults were used for development. The other half is held out and will be run once, after the rules are frozen.
+- **Set B:** 20 faults injected on purpose into a small repository, giving 30 runs. Half of the faults were used for development. The other half was held out and run once, after the rules were frozen.
 
 Results are reported as counts, the two sets are never added together, and the limits are written next to the numbers. Both sets are small, and the author labeled the first and created the second, so they cannot show how Redtrace does on CI failures in general. The method is in [docs/EVALUATION.md](docs/EVALUATION.md).
 
-**Final results:** not measured yet.
+**Held-out result** (15 jobs from 10 injected faults, run once with frozen rules on 2026-12-21):
+
+| | Right class | Right evidence line |
+|---|---|---|
+| Keyword baseline | 9 of 15 | 0 of 15 |
+| Redtrace | 10 of 15 | 11 of 15 |
+
+- On the class, Redtrace is ahead by one job only. That is too small to call it better than a keyword list.
+- On the evidence it is clearly ahead on this set. Part of the reason is that it may show up to 5 lines and the baseline shows 1.
+- It recognized none of the 3 network failures and 1 of the 3 configuration failures. It answered `UNKNOWN` for the others and never gave a wrong class.
+
+All numbers, every mistake and the limits are in [docs/RESULTS.md](docs/RESULTS.md).
 
 ## Known limits
 

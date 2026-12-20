@@ -185,3 +185,56 @@ Code: the commit that adds D-061 (one new pattern in ClassRulesV1). Same command
 - Set A (11 jobs, 9 runs): class correct 11 of 11 jobs, evidence hit 10 of 10 scored jobs, fingerprint groups 5, false splits 0, false merges 0. These counts are the same as in Run 5. For 2 jobs of 1 run the excerpt now also contains the line that names the file and the rule, and the mean excerpt length went from 1.80 to 2.00 lines.
 
 Limits: both are development sets, so this shows only that the change broke nothing there. The change did not come from a miss in these counts (D-061).
+
+## Run 7: Set B held-out, run once with frozen rules (2026-12-21)
+
+Code: commit 5ea57a4, rules A1 frozen at 4e55e4b (D-062, pushed before the run). Data: the 15 held-out jobs, 15 runs, 10 injected faults, 5 classes with 3 jobs each. Full report kept outside git in `run7-setb-heldout.txt`, sha256 `b45f86d27925680143890db7bbb81a6d664aca52a15254bdbcb248a6c8507cc4`. Set B is a controlled set, so this says nothing about CI failures in general.
+
+A fault counts only when all its jobs are right.
+
+| System | Class correct: jobs | faults | Evidence hit: jobs | faults | Mean excerpt lines |
+|---|---|---|---|---|---|
+| B0 always UNKNOWN | 0 of 15 | 0 of 10 | - | - | - |
+| B1 first [ERROR] line | - | - | 4 of 15 | 3 of 10 | 0.60 |
+| B2 keywords | 9 of 15 | 6 of 10 | 0 of 15 | 0 of 10 | 0.60 |
+| A0 | 9 of 15 | 6 of 10 | 7 of 15 | 4 of 10 | 3.13 |
+| A1 | 10 of 15 | 7 of 10 | 11 of 15 | 7 of 10 | 3.07 |
+
+A1 by class (rows: gold, columns: predicted):
+
+| | CODE_REGRESSION | STATIC_ANALYSIS | DEPENDENCY_RESOLUTION | INFRA_NETWORK | CONFIG_WORKFLOW | UNKNOWN |
+|---|---|---|---|---|---|---|
+| CODE_REGRESSION | 3 | 0 | 0 | 0 | 0 | 0 |
+| STATIC_ANALYSIS | 0 | 3 | 0 | 0 | 0 | 0 |
+| DEPENDENCY_RESOLUTION | 0 | 0 | 3 | 0 | 0 | 0 |
+| INFRA_NETWORK | 0 | 0 | 0 | 0 | 0 | 3 |
+| CONFIG_WORKFLOW | 0 | 0 | 0 | 0 | 1 | 2 |
+
+Class and evidence both right: A1 8 of 15 jobs, A0 4, B2 0. No system gave a wrong class other than UNKNOWN.
+
+Grouping by fingerprint: A1 false merges 0 of 100 different-cause pairs, false splits 2 of 5 same-cause pairs (A0: 2 and 2).
+
+### What this shows
+- Class: A1 beats B2 by 1 job (10 against 9), which is 1 fault. That is too small to claim that A1 classifies better than a keyword list.
+- Evidence: A1 beats B2 by 11 jobs against 0. Part of this comes from length: A1 may return 5 lines and B2 returns 1. In 3 of the 11 hits A1 answered UNKNOWN, and the right line was only among the last lines it shows in that case.
+- A1 recognized none of the 3 network failures.
+
+### Every case A1 got wrong
+| Case | Fault | Class | Evidence |
+|---|---|---|---|
+| k10, k14 | server accepts but never answers | INFRA_NETWORK -> UNKNOWN | hit |
+| k24 | host does not resolve | INFRA_NETWORK -> UNKNOWN | hit |
+| k03, k12 | impossible Java version | CONFIG_WORKFLOW -> UNKNOWN | miss |
+| k02 | typo in a method name | right | miss |
+| k16 | nonexistent plugin version | right | miss |
+
+The two false splits are the pairs k10, k14 and k03, k12: the same fault got two fingerprints because the fallback lines differ between runs.
+
+The network misses were expected: "Could not resolve host" and "Operation timed out" were left out of A1 on purpose because the held-out split was known to contain such faults (D-049).
+
+### Disclosures
+- The same person wrote the faults and the rules. The split was not used for tuning, but it was not unknown to the author.
+- D-061 added a second Checkstyle format less than an hour before this run, outside the dev-only rule.
+- The gold phrases of k01 and k20 were edited in commit f783e7f before any scoring, and the first pushes of k02 and k03 went wrong and were repeated (see Run 4).
+- Two held-out rows of the public manifest (k01, k02) were on screen on 2026-12-20, before the freeze. No rule was changed because of them.
+- Any later rule change is a new version and is not a held-out result.
