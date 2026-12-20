@@ -24,7 +24,7 @@ export function AnalysisView({ analysis }: { analysis: Analysis }) {
         </dd>
         <dt>Saved as</dt>
         <dd>
-          #{analysis.id}, {new Date(analysis.createdAt).toLocaleString()}
+          <a href={`#/analyses/${analysis.id}`}>#{analysis.id}</a>, {new Date(analysis.createdAt).toLocaleString()}
         </dd>
       </dl>
     </section>

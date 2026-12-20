@@ -9,18 +9,44 @@ export type Analysis = {
   failingStep: string | null
 }
 
+/** Same fields as GroupResponse in the backend. */
+export type Group = {
+  fingerprint: string
+  count: number
+  firstSeen: string
+  lastSeen: string
+  latestId: number
+  failureClass: string
+  evidence: string[]
+}
+
 /** Same limit as AnalysisRequest in the backend. */
 export const MAX_LOG_LENGTH = 1_000_000
 
-export async function createAnalysis(log: string): Promise<Analysis> {
-  const response = await fetch('/api/analyses', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ log }),
-  })
+async function call<T>(path: string, options?: RequestInit): Promise<T> {
+  const response = await fetch(`/api${path}`, options)
+  if (response.status === 404) {
+    throw new Error('Not found.')
+  }
   if (!response.ok) {
     const hint = response.status >= 500 ? ' Is it running?' : ''
     throw new Error(`The backend answered with status ${response.status}.${hint}`)
   }
   return response.json()
+}
+
+export function createAnalysis(log: string) {
+  return call<Analysis>('/analyses', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ log }),
+  })
+}
+
+export function getAnalysis(id: string) {
+  return call<Analysis>(`/analyses/${id}`)
+}
+
+export function getGroups() {
+  return call<Group[]>('/groups')
 }

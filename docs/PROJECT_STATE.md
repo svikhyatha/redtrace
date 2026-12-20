@@ -1,9 +1,9 @@
 # Project state
 
-Last updated: 2026-12-20 (first React page)
+Last updated: 2026-12-20 (three React pages)
 
 ## Summary
-M2 and M3 (backend) are done and M4 (React) is in progress. The analyzer library and CLI exist, and the backend has POST /analyses, which stores its result in PostgreSQL (D-050). GET /analyses, GET /analyses/{id} and GET /groups exist (D-051). The submit page exists in frontend/ (D-052). Next: the analysis detail page and the recurring failures page.
+M2 and M3 (backend) are done and M4 (React) is in progress. The analyzer library and CLI exist, and the backend has POST /analyses, which stores its result in PostgreSQL (D-050). GET /analyses, GET /analyses/{id} and GET /groups exist (D-051). The three pages exist in frontend/ (D-052, D-053). Next: decide how the built pages are served, then M5.
 
 ## Environment (verified from command output in Tasks 0-3)
 | Item | Status |
@@ -25,7 +25,7 @@ M2 and M3 (backend) are done and M4 (React) is in progress. The analyzer library
 ## Implemented features
 - analyzer: log cleaning, evidence lines, classification, fingerprint, baselines, evaluation harness, CLI (the CLI uses A0).
 - backend: Spring Boot 4.1.3 on Java 25, health endpoint, POST /analyses (uses A1, stores the result with Flyway and JdbcClient), GET /analyses, GET /analyses/{id}, GET /groups.
-- frontend: submit page (paste a log or choose a file, see the result).
+- frontend: submit page (paste a log or choose a file, see the result), recurring failures page, analysis detail page.
 
 ## Repository
 - GitHub: https://github.com/svikhyatha/redtrace (public)
