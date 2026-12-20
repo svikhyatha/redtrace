@@ -1,5 +1,7 @@
 # Redtrace
 
+[![CI](https://github.com/svikhyatha/redtrace/actions/workflows/ci.yml/badge.svg)](https://github.com/svikhyatha/redtrace/actions/workflows/ci.yml)
+
 Redtrace reads the log of a failed GitHub Actions job, shows the lines that explain the failure, names the kind of failure, and groups failures that keep coming back. It is built for Java and Maven logs first.
 
 ![The recurring failures page, showing a network failure seen twice](docs/images/recurring-failures.png)
@@ -89,7 +91,7 @@ curl: (22) The requested URL returned error: 503
 .\mvnw.cmd -B -pl backend -am test
 ```
 
-This needs no database. The tests that run real SQL are skipped unless `REDTRACE_DB_TEST` is `true`, `REDTRACE_DB_PASSWORD` is set and PostgreSQL is running.
+This needs no database. The tests that run real SQL are skipped unless `REDTRACE_DB_TEST` is `true`, `REDTRACE_DB_PASSWORD` is set and PostgreSQL is running. GitHub Actions runs all tests on every push, with a temporary PostgreSQL 19.
 
 ## Evaluation
 
