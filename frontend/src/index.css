@@ -82,3 +82,15 @@ dd {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.examples button {
+  padding: 0.25rem 0.75rem;
+  font-size: 0.9rem;
+}

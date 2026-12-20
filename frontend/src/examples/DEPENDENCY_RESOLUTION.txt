@@ -1,0 +1,8 @@
+2026-12-20T09:31:40.7710021Z ##[group]Run mvn -B package
+2026-12-20T09:31:40.7710688Z mvn -B package
+2026-12-20T09:31:40.7745199Z ##[endgroup]
+2026-12-20T09:31:47.1094432Z [INFO] Building shop-cart 1.4.0-SNAPSHOT
+2026-12-20T09:31:48.9021165Z [INFO] BUILD FAILURE
+2026-12-20T09:31:48.9033719Z [ERROR] Failed to execute goal on project shop-cart: Could not resolve dependencies for project com.example:shop-cart:jar:1.4.0-SNAPSHOT
+2026-12-20T09:31:48.9034402Z [ERROR] Could not find artifact com.example:price-rules:jar:2.7.1 in central (https://repo.maven.apache.org/maven2)
+2026-12-20T09:31:49.0117731Z ##[error]Process completed with exit code 1.

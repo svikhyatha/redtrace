@@ -77,13 +77,7 @@ $env:REDTRACE_DB_PASSWORD = [Net.NetworkCredential]::new('', (Read-Host 'redtrac
 java -jar backend\target\redtrace-backend-0.0.1-SNAPSHOT.jar
 ```
 
-Open http://localhost:8080 and paste this log:
-
-```
-##[group]Run bash scripts/fetch.sh
-curl: (22) The requested URL returned error: 503
-##[error]Process completed with exit code 22.
-```
+Open http://localhost:8080, click one of the example buttons and then **Analyze**. The examples are made up for trying the app and are not part of the evaluation.
 
 ## Tests
 

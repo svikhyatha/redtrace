@@ -1,0 +1,11 @@
+2026-12-20T09:14:02.1184210Z ##[group]Run mvn -B test
+2026-12-20T09:14:02.1184933Z mvn -B test
+2026-12-20T09:14:02.1219345Z ##[endgroup]
+2026-12-20T09:14:09.5521874Z [INFO] Building shop-cart 1.4.0-SNAPSHOT
+2026-12-20T09:14:15.2093310Z [INFO] Running com.example.shop.CartTotalTest
+2026-12-20T09:14:15.4417702Z [ERROR] Tests run: 6, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.214 s <<< FAILURE! -- in com.example.shop.CartTotalTest
+2026-12-20T09:14:15.4418295Z [ERROR] com.example.shop.CartTotalTest.discountIsAppliedOnce -- Time elapsed: 0.018 s <<< FAILURE!
+2026-12-20T09:14:15.4418876Z org.opentest4j.AssertionFailedError: expected: <90.00> but was: <81.00>
+2026-12-20T09:14:15.4419410Z 	at com.example.shop.CartTotalTest.discountIsAppliedOnce(CartTotalTest.java:47)
+2026-12-20T09:14:15.6120034Z [INFO] BUILD FAILURE
+2026-12-20T09:14:15.7204411Z ##[error]Process completed with exit code 1.

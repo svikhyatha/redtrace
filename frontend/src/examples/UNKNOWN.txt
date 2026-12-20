@@ -1,0 +1,6 @@
+2026-12-20T10:03:12.4420813Z ##[group]Run bash scripts/check-release.sh
+2026-12-20T10:03:12.4421470Z bash scripts/check-release.sh
+2026-12-20T10:03:12.4460082Z ##[endgroup]
+2026-12-20T10:03:12.4702915Z Checking release 1.4.0
+2026-12-20T10:03:13.0019348Z Release check did not pass
+2026-12-20T10:03:13.0090527Z ##[error]Process completed with exit code 3.

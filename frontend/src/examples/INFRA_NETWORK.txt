@@ -1,0 +1,6 @@
+2026-12-20T09:42:05.0082114Z ##[group]Run bash scripts/download-schema.sh
+2026-12-20T09:42:05.0082790Z bash scripts/download-schema.sh
+2026-12-20T09:42:05.0120456Z ##[endgroup]
+2026-12-20T09:42:05.0331902Z Downloading https://downloads.example.com/schema/v3.json
+2026-12-20T09:42:06.4417028Z curl: (22) The requested URL returned error: 503
+2026-12-20T09:42:06.4480915Z ##[error]Process completed with exit code 22.

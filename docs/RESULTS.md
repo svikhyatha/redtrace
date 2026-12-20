@@ -176,3 +176,12 @@ Code: commit e9138d6 (A1 = AnalyzerV1 and ClassRulesV1; A0 unchanged). Set B dev
 **Disclosures.** No held-out log was read for this run. The held-out faults were written by the same author as the rules, so held-out is "not used for tuning", not "unseen by the author" (D-049). The held-out-informed patterns "Could not resolve host" and "Operation timed out" were deliberately not added.
 
 **What follows.** Further rule edits against these 15 dev jobs would only fit them more, so rule work on dev stops here. A1 is the candidate for the M5 freeze. The held-out split is run once, at M5, with the rules frozen at their commit. Any later rule change is reported separately and never as a held-out result. Next work is the backend skeleton (M3).
+
+## Run 6: A1 with the second Checkstyle format (2026-12-20)
+
+Code: the commit that adds D-061 (one new pattern in ClassRulesV1). Same commands as Run 5, outputs kept outside git in `run6-seta.txt` and `run6-setb-dev.txt`. B0, B1, B2 and A0 are unchanged.
+
+- Set B dev (15 jobs): the report is identical to Run 5.
+- Set A (11 jobs, 9 runs): class correct 11 of 11 jobs, evidence hit 10 of 10 scored jobs, fingerprint groups 5, false splits 0, false merges 0. These counts are the same as in Run 5. For 2 jobs of 1 run the excerpt now also contains the line that names the file and the rule, and the mean excerpt length went from 1.80 to 2.00 lines.
+
+Limits: both are development sets, so this shows only that the change broke nothing there. The change did not come from a miss in these counts (D-061).

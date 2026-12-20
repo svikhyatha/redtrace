@@ -87,6 +87,14 @@ test('a chosen file fills the text box', async () => {
   await waitFor(() => expect(logBox().value).toBe('from a file'))
 })
 
+test('an example fills the text box and does not send it', async () => {
+  open('#/')
+  await userEvent.click(screen.getByRole('button', { name: 'Network failure' }))
+  expect(logBox().value).toContain('returned error: 503')
+  expect(analyzeButton().disabled).toBe(false)
+  expect(analyses).toHaveLength(0)
+})
+
 test('the button is off for an empty, blank or too long log', async () => {
   open('#/')
   expect(analyzeButton().disabled).toBe(true)

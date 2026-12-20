@@ -136,6 +136,28 @@ class AnalyzerV1Test {
         assertEquals(FailureClass.UNKNOWN, step("[ERROR] at Foo.java:12: something [unclosed").failureClass());
     }
 
+    // D-061: the format of the Maven Checkstyle plugin
+    @Test
+    void checkstylePluginViolationLineIsEvidence() {
+        String goal = "[ERROR] Failed to execute goal org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0:check (default-cli) on project p: You have 1 Checkstyle violation.";
+        for (String v : List.of(
+                "[ERROR] src/main/java/a/Cart.java:[31,5] (blocks) NeedBraces: 'if' construct must use '{}'s.",
+                "[ERROR] src/main/java/a/Cart.java:[12] (sizes) LineLength: Line is longer than 100 characters (found 120).")) {
+            AnalysisResult r = step(v, goal);
+            assertEquals(FailureClass.STATIC_ANALYSIS, r.failureClass());
+            assertEquals(List.of(v, goal), r.evidence());
+        }
+    }
+
+    @Test
+    void javacLinesAreNotCheckstylePluginViolations() {
+        assertEquals(FailureClass.CODE_REGRESSION,
+                step("[ERROR] /x/Foo.java:[3,8] incompatible types: String cannot be converted to int").failureClass());
+        assertEquals(FailureClass.UNKNOWN, step("[ERROR] /x/Foo.java:[3,8] (see below) Something: else").failureClass());
+        assertEquals(FailureClass.UNKNOWN, step("[ERROR] /x/Foo.java:[3,8] class Foo is public: rename").failureClass());
+        assertEquals(FailureClass.UNKNOWN, step("[WARNING] src/Foo.java:[31,5] (blocks) NeedBraces: use braces").failureClass());
+    }
+
     // everything A0 already did is unchanged on lines that touch no new rule
     @Test
     void sameAsA0OnOldRuleInputs() {

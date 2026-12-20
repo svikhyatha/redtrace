@@ -17,6 +17,8 @@ import java.util.regex.Pattern;
  *       (k11, k26, k27)</li>
  *   <li>INFRA_NETWORK: "Failed to connect to" (k17), "returned error: 5" (k08, k21)</li>
  * </ul>
+ * One more addition came from a made-up example log, not from a dev miss (D-061): the second Checkstyle
+ * format, e.g. "[ERROR] src/Foo.java:[31,5] (blocks) NeedBraces: message".
  * Nothing was added from the held-out split.
  */
 final class ClassRulesV1 {
@@ -31,6 +33,10 @@ final class ClassRulesV1 {
     /** File:line:col: message [RuleName] as printed by Checkstyle. Javac's "File.java:[3,8]" does not match. */
     private static final Pattern CHECKSTYLE_VIOLATION =
             Pattern.compile("\\.java:\\d+(?::\\d+)?: .+ \\[[A-Za-z0-9]+\\]\\s*$");
+
+    /** File:[line,col] (category) RuleName: message, as printed by the Maven plugin. Javac has no "(category) RuleName:". */
+    private static final Pattern CHECKSTYLE_PLUGIN_VIOLATION =
+            Pattern.compile("\\.java:\\[\\d+(?:,\\d+)?\\] \\([a-z]+\\) [A-Z][A-Za-z0-9]*: ");
 
     private static final Map<FailureClass, List<String>> PATTERNS = new EnumMap<>(FailureClass.class);
 
@@ -72,7 +78,8 @@ final class ClassRulesV1 {
         if (containsAny(line, PATTERNS.get(c))) {
             return true;
         }
-        return c == FailureClass.STATIC_ANALYSIS && CHECKSTYLE_VIOLATION.matcher(line).find();
+        return c == FailureClass.STATIC_ANALYSIS
+                && (CHECKSTYLE_VIOLATION.matcher(line).find() || CHECKSTYLE_PLUGIN_VIOLATION.matcher(line).find());
     }
 
     static boolean hasFailureToken(String line) {

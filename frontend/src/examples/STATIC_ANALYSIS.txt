@@ -1,0 +1,8 @@
+2026-12-20T09:20:11.3011846Z ##[group]Run mvn -B checkstyle:check
+2026-12-20T09:20:11.3012504Z mvn -B checkstyle:check
+2026-12-20T09:20:11.3050121Z ##[endgroup]
+2026-12-20T09:20:16.8810237Z [INFO] --- checkstyle:3.6.0:check (default-cli) @ shop-cart ---
+2026-12-20T09:20:18.0142951Z [ERROR] src/main/java/com/example/shop/Cart.java:[31,5] (blocks) NeedBraces: 'if' construct must use '{}'s.
+2026-12-20T09:20:18.0220417Z [INFO] BUILD FAILURE
+2026-12-20T09:20:18.0233380Z [ERROR] Failed to execute goal org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0:check (default-cli) on project shop-cart: You have 1 Checkstyle violation.
+2026-12-20T09:20:18.1190046Z ##[error]Process completed with exit code 1.

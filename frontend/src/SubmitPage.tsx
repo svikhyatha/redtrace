@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { AnalysisView } from './AnalysisView'
 import { createAnalysis, MAX_LOG_LENGTH, type Analysis } from './api'
+import { EXAMPLES } from './examples'
 import { RecentAnalyses } from './RecentAnalyses'
 
 export function SubmitPage() {
@@ -43,6 +44,14 @@ export function SubmitPage() {
             if (file) setLog(await file.text())
           }}
         />
+        <div className="examples">
+          <span>Or try a made-up example:</span>
+          {EXAMPLES.map((example) => (
+            <button key={example.name} type="button" onClick={() => setLog(example.log)}>
+              {example.name}
+            </button>
+          ))}
+        </div>
         <textarea
           aria-label="Log text"
           rows={14}
