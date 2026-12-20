@@ -40,7 +40,6 @@ No datasets downloaded and no GitHub token created. Two unauthenticated pilot ha
 
 ## Known issues
 - JDK patch level is behind the latest 25.0.x.
-- No LICENSE file yet.
 - K-001: Mockito self-attaches a Java agent during tests and the JDK warns that dynamic agent loading will be disallowed in a future release. Fix the Maven test configuration later.
 
 ## Next actions

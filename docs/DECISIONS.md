@@ -55,9 +55,9 @@
 - D-052 Frontend setup (2026-12-20): frontend/ is React with TypeScript and Vite, generated with create-vite and stripped of the demo content. Plain CSS, no UI or state library. The browser calls /api/..., and the Vite development server passes it to the backend on port 8080 without the /api part, so the backend needs no CORS setup. Known limit: this works with the development server only; how the built pages are served is not decided. No frontend unit tests yet: the submit page was checked in a headless browser.
 - D-053 Frontend pages (2026-12-20): three pages, chosen by the part of the address after # (#/, #/groups, #/analyses/{id}), without a router library. The recurring failures page shows fingerprints seen at least twice and links to the newest analysis of each; it does not list every analysis in a group. GET /analyses is not used by the frontend yet.
 - D-054 One jar for the demo (2026-12-20): the Maven package step copies frontend/dist into the backend jar, so Spring Boot serves the pages and the endpoints on port 8080. This replaces the /api prefix from D-052: the pages call /analyses and /groups directly, and Vite passes these on during development. npm run build is a separate step before packaging, on purpose: Maven does not run npm, so Java work needs no Node. Known limits: when frontend/dist is missing the jar is built without pages and without a warning, and when it is old the jar holds the old pages.
+- D-055 License (2026-12-20): MIT, because it is short and common for portfolio projects. docs/PROJECT_CONTEXT.md was removed: it described the plan from before D-046.
 
 ## Open
-- License (MIT vs Apache-2.0)
 - (IDE decided: see D-009)
 - When to add Gradle support
 - Hosting provider (check current pricing and limits when needed)

@@ -111,4 +111,4 @@ Results are reported as counts, the two sets are never added together, and the l
 
 ## License
 
-Not chosen yet.
+[MIT](LICENSE)
