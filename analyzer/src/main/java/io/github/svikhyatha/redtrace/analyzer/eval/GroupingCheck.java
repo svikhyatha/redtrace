@@ -79,7 +79,7 @@ public final class GroupingCheck {
     public static String format(String dataset, String system, Result r) {
         StringBuilder sb = new StringBuilder();
         sb.append("=== ").append(system).append(" excerpt fingerprints on ").append(dataset)
-                .append(" (development set; cause = repo + gold phrase, a proxy) ===\n");
+                .append(" (").append(Report.kind(dataset)).append("; cause = repo + gold phrase, a proxy) ===\n");
         sb.append("scored jobs with a fingerprint: ").append(r.withFingerprint()).append(" of ").append(r.scoredJobs())
                 .append(" (UNKNOWN jobs and jobs without evidence are excluded)\n");
         sb.append("fingerprint groups: ").append(r.groups().size()).append('\n');

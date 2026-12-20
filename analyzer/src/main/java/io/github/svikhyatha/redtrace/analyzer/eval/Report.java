@@ -12,6 +12,9 @@ import java.util.Set;
 
 /** Plain-text report for one baseline on Set A. Counts only, never an accuracy percentage. */
 public final class Report {
+    /** The only data set that is not a development set. */
+    public static final String HELD_OUT = "Set B held-out";
+
     public static final String NOT_BLIND =
             "Note: B2 is not blind. Its authors had read the Set A logs. Set A is a development set.\n";
 
@@ -26,13 +29,17 @@ public final class Report {
         return format("Set A", name, outs, scoreClass, scoreEvidence);
     }
 
+    static String kind(String dataset) {
+        return dataset.equals(HELD_OUT) ? "held-out set" : "development set";
+    }
+
     /** Same report for another data set label, for example "Set B dev". "Set A" keeps the original notes. */
     public static String format(String dataset, String name, List<JobOutcome> outs, boolean scoreClass,
                                 boolean scoreEvidence) {
         Map<String, List<JobOutcome>> runs = groupByRun(outs);
         StringBuilder sb = new StringBuilder();
         sb.append("=== ").append(name).append(" on ").append(dataset)
-                .append(" (development set; counts only, no accuracy claimed) ===\n");
+                .append(" (").append(kind(dataset)).append("; counts only, no accuracy claimed) ===\n");
         sb.append("jobs: ").append(outs.size()).append(", runs: ").append(runs.size()).append('\n');
         if (scoreClass) {
             classSection(sb, outs, runs);
@@ -47,13 +54,17 @@ public final class Report {
         boolean setA = dataset.equals("Set A");
         if (name.equals("B2")) {
             sb.append(setA ? NOT_BLIND : "Note: B2 is not blind. Its keyword rules were written by the same author as these "
-                    + "faults. " + dataset + " is a controlled development set, not real-world data.\n");
+                    + "faults. " + dataset + " is a controlled " + kind(dataset) + ", not real-world data.\n");
         } else if (name.equals("A0")) {
             sb.append(setA ? A0_NOTE : "Note: A0 draft rules are frozen at the commit that added them and were not tuned on "
-                    + dataset + ". " + dataset + " is a controlled development set written by the author of the rules.\n");
+                    + dataset + ". " + dataset + " is a controlled " + kind(dataset) + " written by the author of the rules.\n");
         } else if (name.equals("A1")) {
             sb.append(setA ? "Note: A1 rules were changed after the A0 results on the Set B dev split were read (D-049). "
                     + "Set A is a development set; it is only used here to check that A1 did not get worse than A0.\n"
+                    : dataset.equals(HELD_OUT)
+                    ? "Note: A1 rules were changed using the Set B dev split only (D-049) and were frozen before this run. "
+                    + "The author of the rules also wrote these faults, so the split was not used for tuning but is "
+                    + "not unknown to the author.\n"
                     : "Note: A1 rules were changed after the A0 results on the Set B dev split were read (D-049), so "
                     + "this dev split is no longer blind to A1. No rule was taken from the held-out split.\n");
         }
