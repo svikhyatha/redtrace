@@ -32,7 +32,7 @@ Java 25, Spring Boot 4.1.3, PostgreSQL 18, React + TypeScript (Vite). Modular mo
 
 ## Documentation
 
-See the docs folder: PROJECT_CONTEXT, PROJECT_STATE, NEXT_STEPS, DECISIONS and DEVELOPMENT_LOG.
+See the docs folder: PROJECT_CONTEXT, PROJECT_STATE, ROADMAP, DECISIONS and DEVELOPMENT_LOG.
 
 ## License
 

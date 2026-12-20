@@ -7,7 +7,8 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class AnalysisServiceTest {
-    private final AnalysisService service = new AnalysisService();
+    private final FakeAnalysisStore store = new FakeAnalysisStore();
+    private final AnalysisService service = new AnalysisService(store);
 
     @Test
     void curl503IsInfraWithTheCurlLineAsEvidence() {
@@ -23,7 +24,12 @@ class AnalysisServiceTest {
     @Test
     void windowsLineEndingsGiveTheSameResult() {
         String unix = "##[group]Run x\ncurl: (22) The requested URL returned error: 503\n##[error]Process completed with exit code 22.\n";
-        assertEquals(service.analyze(unix), service.analyze(unix.replace("\n", "\r\n")));
+        AnalysisResponse a = service.analyze(unix);
+        AnalysisResponse b = service.analyze(unix.replace("\n", "\r\n"));
+        assertEquals(a.failureClass(), b.failureClass());
+        assertEquals(a.evidence(), b.evidence());
+        assertEquals(a.fingerprint(), b.fingerprint());
+        assertEquals(a.failingStep(), b.failingStep());
     }
 
     @Test
@@ -31,5 +37,17 @@ class AnalysisServiceTest {
         AnalysisResponse r = service.analyze("hello");
         assertEquals("UNKNOWN", r.failureClass());
         assertEquals(List.of("hello"), r.evidence());
+    }
+
+    @Test
+    void everyAnalysisIsStored() {
+        AnalysisResponse first = service.analyze("hello");
+        AnalysisResponse second = service.analyze("hello");
+        assertEquals(List.of(first, second), store.saved);
+    }
+
+    @Test
+    void nulCharactersAreRemovedBecausePostgresCannotStoreThem() {
+        assertEquals(List.of("hello"), service.analyze("hel\0lo").evidence());
     }
 }

@@ -2,16 +2,19 @@ package io.github.svikhyatha.redtrace.analyses;
 
 import io.github.svikhyatha.redtrace.analyzer.analysis.AnalysisResult;
 import io.github.svikhyatha.redtrace.analyzer.baseline.FailureClass;
+import java.time.Instant;
 import java.util.List;
 
 /**
- * What the analyzer found. fingerprint and failingStep are null when there is none.
+ * One stored analysis. fingerprint and failingStep are null when there is none.
  */
-public record AnalysisResponse(String failureClass, List<String> alsoMatched, List<String> evidence,
-                               String fingerprint, String failingStep) {
+public record AnalysisResponse(long id, Instant createdAt, String failureClass, List<String> alsoMatched,
+                               List<String> evidence, String fingerprint, String failingStep) {
 
-    static AnalysisResponse from(AnalysisResult r) {
+    static AnalysisResponse from(long id, Instant createdAt, AnalysisResult r) {
         return new AnalysisResponse(
+                id,
+                createdAt,
                 r.failureClass().name(),
                 r.alsoMatched().stream().map(FailureClass::name).toList(),
                 r.evidence(),

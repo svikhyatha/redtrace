@@ -1,9 +1,9 @@
 # Project state
 
-Last updated: 2026-12-20 (PostgreSQL setup)
+Last updated: 2026-12-20 (analyses stored in PostgreSQL)
 
 ## Summary
-M2 is done and M3 (backend) is in progress. The analyzer library and CLI exist, and the backend has POST /analyses (in memory, nothing stored yet). The local database is ready but the app does not use it yet. Next: Flyway and one table for analyses.
+M2 is done and M3 (backend) is in progress. The analyzer library and CLI exist, and the backend has POST /analyses, which stores its result in PostgreSQL (D-050). Next: GET /analyses, GET /analyses/{id} and GET /groups.
 
 ## Environment (verified from command output in Tasks 0-3)
 | Item | Status |
@@ -24,7 +24,7 @@ M2 is done and M3 (backend) is in progress. The analyzer library and CLI exist, 
 
 ## Implemented features
 - analyzer: log cleaning, evidence lines, classification, fingerprint, baselines, evaluation harness, CLI (the CLI uses A0).
-- backend: Spring Boot 4.1.3 on Java 25, health endpoint and POST /analyses (uses A1, in memory).
+- backend: Spring Boot 4.1.3 on Java 25, health endpoint and POST /analyses (uses A1, stores the result with Flyway and JdbcClient).
 
 ## Repository
 - GitHub: https://github.com/svikhyatha/redtrace (public)
