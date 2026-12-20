@@ -3,7 +3,7 @@
 Last updated: 2026-12-20 (pages served from the jar)
 
 ## Summary
-M2, M3 (backend) and M4 (React) are done. The analyzer library and CLI exist, and the backend has POST /analyses, which stores its result in PostgreSQL (D-050). GET /analyses, GET /analyses/{id} and GET /groups exist (D-051). The three pages exist in frontend/ (D-052, D-053). The jar serves the pages and the endpoints on port 8080 (D-054). Next: M5.
+M2, M3 (backend) and M4 (React) are done. The analyzer library and CLI exist, and the backend has POST /analyses, which stores its result in PostgreSQL (D-050). GET /analyses, GET /analyses/{id} and GET /groups exist (D-051). The three pages exist in frontend/ (D-052, D-053). The jar serves the pages and the endpoints on port 8080 (D-054). README rewritten to match the app, with the results section waiting for M5. Next: M5.
 
 ## Environment (verified from command output in Tasks 0-3)
 | Item | Status |

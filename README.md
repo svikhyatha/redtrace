@@ -1,39 +1,114 @@
 # Redtrace
 
-Evidence-based CI failure triage for GitHub Actions, plus an open benchmark.
+Redtrace reads the log of a failed GitHub Actions job, shows the lines that explain the failure, names the kind of failure, and groups failures that keep coming back. It is built for Java and Maven logs first.
 
-**Status: pre-alpha. Nothing is implemented yet.** This repository currently contains planning and project documentation only.
+![The recurring failures page, showing a network failure seen twice](docs/images/recurring-failures.png)
 
-## Problem
+**Status:** the app works on a local machine. The final evaluation has not been run yet, so this README makes no claim about how often the analyzer is right.
 
-When a CI run fails, developers work out by hand whether it is a flaky test or a real regression, whether the failure has been seen before, and which commit most likely caused it.
+## What it does
 
-## Planned scope (MVP)
+You paste a log or choose a log file. Redtrace then:
 
-- GitHub Actions only; Java (Maven/Surefire) repositories first; public repositories only
-- Failure fingerprinting: group recurring failures
-- Flaky-test detection from run history (facts from reruns are kept separate from estimates)
-- Suspect-commit ranking for a failed run
-- Evidence view: every conclusion links to log lines, test results or file changes
-- No LLM in the MVP
+1. cleans the log and finds the step that failed,
+2. picks at most 5 evidence lines from that step,
+3. assigns one failure class using fixed rules,
+4. computes a fingerprint from the evidence lines, so the same failure gets the same fingerprint next time,
+5. stores the result. The log itself is not stored, because logs can contain secrets.
 
-## Redtrace-Bench (planned)
+| Class | Meaning |
+|---|---|
+| `CODE_REGRESSION` | a test or the compilation failed |
+| `STATIC_ANALYSIS` | a lint, style or format check failed |
+| `DEPENDENCY_RESOLUTION` | a dependency, version or repository is missing |
+| `INFRA_NETWORK` | a temporary download or network failure |
+| `CONFIG_WORKFLOW` | the workflow or build is configured wrongly |
+| `UNKNOWN` | no rule matched; the last lines before the failure are shown |
 
-A reproducible benchmark of failed GitHub Actions runs from public Java repositories. Labels record where they came from, and the tool is evaluated against simple baselines (for example, blaming the newest commit). Results will be published only after they are measured.
+There is no machine learning and no LLM. Every answer comes from a rule you can read, and is shown with the log lines behind it.
 
-## Tech stack (planned; versions verified at setup time)
+## How it is built
 
-Java 25, Spring Boot 4.1.3, PostgreSQL 18, React + TypeScript (Vite). Modular monolith with a Postgres-backed job queue. No Kafka or Redis unless measurements justify them.
+| Folder | Content |
+|---|---|
+| `analyzer` | plain Java library: log cleaning, rules, fingerprint, baselines, evaluation |
+| `backend` | Spring Boot, with PostgreSQL through Flyway and plain SQL |
+| `frontend` | React and TypeScript, built with Vite |
+| `eval` | evaluation manifests and the frozen keyword baseline |
+| `github-client`, `harvester` | earlier data collection tools, not used by the app |
 
-## Running the backend skeleton (Windows)
+| Endpoint | Purpose |
+|---|---|
+| `POST /analyses` | analyze `{"log": "..."}` and store the result |
+| `GET /analyses` | the newest 100 analyses |
+| `GET /analyses/{id}` | one analysis |
+| `GET /groups` | analyses grouped by fingerprint, largest group first |
 
-    cd backend
-    .\mvnw.cmd test
+The reasons behind the design are in [docs/DECISIONS.md](docs/DECISIONS.md).
 
-## Documentation
+## Run it
 
-See the docs folder: PROJECT_CONTEXT, PROJECT_STATE, ROADMAP, DECISIONS and DEVELOPMENT_LOG.
+You need Java 25, Node 24 and PostgreSQL 19. Maven comes with the repository. The commands are for Windows PowerShell.
+
+Create the database once. `psql` is in the `bin` folder of PostgreSQL, which must be on your `PATH`. `\password` asks for a new password for the `redtrace` user:
+
+```powershell
+psql -U postgres -h localhost -c "CREATE ROLE redtrace LOGIN;"
+psql -U postgres -h localhost -c "\password redtrace"
+psql -U postgres -h localhost -c "CREATE DATABASE redtrace OWNER redtrace;"
+```
+
+Build the pages, then the jar:
+
+```powershell
+cd frontend
+npm install
+npm run build
+cd ..
+.\mvnw.cmd -B -q -pl backend -am package -DskipTests
+```
+
+Start it. The first line asks for the `redtrace` password without showing it:
+
+```powershell
+$env:REDTRACE_DB_PASSWORD = [Net.NetworkCredential]::new('', (Read-Host 'redtrace password' -AsSecureString)).Password
+java -jar backend\target\redtrace-backend-0.0.1-SNAPSHOT.jar
+```
+
+Open http://localhost:8080 and paste this log:
+
+```
+##[group]Run bash scripts/fetch.sh
+curl: (22) The requested URL returned error: 503
+##[error]Process completed with exit code 22.
+```
+
+## Tests
+
+```powershell
+.\mvnw.cmd -B -pl backend -am test
+```
+
+This needs no database. The tests that run real SQL are skipped unless `REDTRACE_DB_TEST` is `true`, `REDTRACE_DB_PASSWORD` is set and PostgreSQL is running.
+
+## Evaluation
+
+The analyzer is compared with simple baselines, including a keyword list that was frozen before the analyzer rules were written.
+
+- **Set A:** 11 real failed jobs from public repositories, labeled by hand by one person. Used during development.
+- **Set B:** 20 faults injected on purpose into a small repository, giving 30 runs. Half of the faults were used for development. The other half is held out and will be run once, after the rules are frozen.
+
+Results are reported as counts, the two sets are never added together, and the limits are written next to the numbers. Both sets are small, and the author labeled the first and created the second, so they cannot show how Redtrace does on CI failures in general. The method is in [docs/EVALUATION.md](docs/EVALUATION.md).
+
+**Final results:** not measured yet.
+
+## Known limits
+
+- It runs locally, for one user, without a login.
+- The same log sent twice counts as two failures, because Redtrace does not know which CI run a log came from.
+- Failures are grouped only when their evidence lines match after removing things like timestamps and run ids. The same failure can end up in two groups, for example when a line number changes.
+- Logs are limited to 1,000,000 characters, and lists to 100 rows.
 
 ## License
 
-Not yet chosen.
+Not chosen yet.
