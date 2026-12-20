@@ -89,9 +89,11 @@ curl: (22) The requested URL returned error: 503
 
 ```powershell
 .\mvnw.cmd -B -pl backend -am test
+cd frontend
+npm test
 ```
 
-This needs no database. The tests that run real SQL are skipped unless `REDTRACE_DB_TEST` is `true`, `REDTRACE_DB_PASSWORD` is set and PostgreSQL is running. GitHub Actions runs all tests on every push, with a temporary PostgreSQL 19.
+Neither command needs a database. The Java tests that run real SQL are skipped unless `REDTRACE_DB_TEST` is `true`, `REDTRACE_DB_PASSWORD` is set and PostgreSQL is running. GitHub Actions runs all tests on every push, with a temporary PostgreSQL 19.
 
 ## Evaluation
 

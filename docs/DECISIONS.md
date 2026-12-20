@@ -58,6 +58,7 @@
 - D-055 License (2026-12-20): MIT, because it is short and common for portfolio projects. docs/PROJECT_CONTEXT.md was removed: it described the plan from before D-046.
 - D-056 CI (2026-12-20): one GitHub Actions job on Linux for every push to main and every pull request. It lints and builds the pages, runs the tests of all modules including the SQL tests against a temporary PostgreSQL 19, then starts the jar and requests a page and an endpoint. It uses no secrets and only has read access. It never runs the held-out set. This is about keeping the code working and is not part of the evaluation.
 - D-057 Recent analyses (2026-12-20): the submit page lists the 10 newest analyses from GET /analyses, with links to their detail pages, because a failure seen only once could not be found in the UI. It is part of the submit page, so there are still three pages.
+- D-058 Frontend tests (2026-12-20): 9 tests with Vitest, Testing Library and jsdom in frontend/src/App.test.tsx, run by npm test and in CI. They open the whole app against a fake backend and check what the user sees. Known limit: the fake backend is written by hand, so a change of the real JSON fields is not noticed here. This replaces the note in D-052 that there are no frontend tests.
 
 ## Open
 - (IDE decided: see D-009)

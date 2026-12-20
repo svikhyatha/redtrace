@@ -40,11 +40,12 @@ jobs:
           java-version: 25
           cache: maven
 
-      - name: Build the pages
+      - name: Test and build the pages
         working-directory: frontend
         run: |
           npm ci
           npm run lint
+          npm test
           npm run build
 
       - name: Test and package all modules

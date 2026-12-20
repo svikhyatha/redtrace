@@ -1,0 +1,145 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import App from './App'
+import { MAX_LOG_LENGTH, type Analysis, type Group } from './api'
+
+// A small fake backend. Each test fills these, and fetch answers from them.
+let analyses: Analysis[]
+let groups: Group[]
+let failWith: number | null
+
+function analysis(id: number, changes: Partial<Analysis> = {}): Analysis {
+  return {
+    id,
+    createdAt: '2026-12-20T10:00:00Z',
+    failureClass: 'INFRA_NETWORK',
+    alsoMatched: [],
+    evidence: [`evidence ${id}`],
+    fingerprint: `print-${id}`,
+    failingStep: 'Run x',
+    ...changes,
+  }
+}
+
+function group(count: number, evidence: string): Group {
+  return {
+    fingerprint: evidence,
+    count,
+    firstSeen: '2026-12-20T10:00:00Z',
+    lastSeen: '2026-12-20T11:00:00Z',
+    latestId: 7,
+    failureClass: 'INFRA_NETWORK',
+    evidence: [evidence],
+  }
+}
+
+async function fakeFetch(path: string, options?: RequestInit) {
+  if (failWith) return new Response('', { status: failWith })
+  if (path === '/groups') return Response.json(groups)
+  if (path === '/analyses' && options?.method === 'POST') {
+    const { log } = JSON.parse(String(options.body))
+    const created = analysis(analyses.length + 1, { evidence: [log] })
+    analyses = [created, ...analyses]
+    return Response.json(created, { status: 201 })
+  }
+  if (path === '/analyses') return Response.json(analyses)
+  const found = analyses.find((a) => path === `/analyses/${a.id}`)
+  return found ? Response.json(found) : new Response('', { status: 404 })
+}
+
+function open(hash: string) {
+  window.location.hash = hash
+  render(<App />)
+}
+
+const analyzeButton = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Analyze' })
+const logBox = () => screen.getByLabelText<HTMLTextAreaElement>('Log text')
+
+beforeEach(() => {
+  analyses = []
+  groups = []
+  failWith = null
+  vi.stubGlobal('fetch', vi.fn(fakeFetch))
+})
+
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+})
+
+test('analyzing a log shows the result and adds it to the recent list', async () => {
+  open('#/')
+  await screen.findByText('Nothing has been analyzed yet.')
+  await userEvent.type(logBox(), 'some log')
+  await userEvent.click(analyzeButton())
+
+  await screen.findByRole('heading', { name: 'INFRA_NETWORK' })
+  const recent = await screen.findByRole('link', { name: '#1 INFRA_NETWORK' })
+  expect(recent.getAttribute('href')).toBe('#/analyses/1')
+  expect(screen.getAllByText('some log', { selector: 'pre' })).toHaveLength(1)
+})
+
+test('a chosen file fills the text box', async () => {
+  open('#/')
+  await userEvent.upload(screen.getByLabelText('Log file'), new File(['from a file'], 'job.log'))
+  await waitFor(() => expect(logBox().value).toBe('from a file'))
+})
+
+test('the button is off for an empty, blank or too long log', async () => {
+  open('#/')
+  expect(analyzeButton().disabled).toBe(true)
+  await userEvent.type(logBox(), '   ')
+  expect(analyzeButton().disabled).toBe(true)
+
+  await userEvent.upload(
+    screen.getByLabelText('Log file'),
+    new File(['x'.repeat(MAX_LOG_LENGTH + 1)], 'big.log'),
+  )
+  await screen.findByText(/This log is too long/)
+  expect(analyzeButton().disabled).toBe(true)
+})
+
+test('an error from the backend is shown', async () => {
+  open('#/')
+  await userEvent.type(logBox(), 'some log')
+  failWith = 502
+  await userEvent.click(analyzeButton())
+  const alerts = await screen.findAllByRole('alert')
+  expect(alerts[0].textContent).toBe('The backend answered with status 502. Is it running?')
+})
+
+test('the recent list stops at 10', async () => {
+  analyses = Array.from({ length: 12 }, (_, i) => analysis(12 - i))
+  open('#/')
+  await screen.findByRole('link', { name: '#12 INFRA_NETWORK' })
+  expect(screen.getAllByRole('listitem')).toHaveLength(10)
+})
+
+test('only failures seen at least twice are recurring', async () => {
+  groups = [group(2, 'seen twice'), group(1, 'seen once')]
+  open('#/groups')
+  await screen.findByRole('heading', { name: 'INFRA_NETWORK, seen 2 times' })
+  expect(screen.queryByText('seen once')).toBeNull()
+  expect(screen.getByRole('link', { name: 'Open the latest analysis' }).getAttribute('href')).toBe('#/analyses/7')
+})
+
+test('the detail page explains UNKNOWN and shows missing values', async () => {
+  analyses = [analysis(3, { failureClass: 'UNKNOWN', fingerprint: null, failingStep: null })]
+  open('#/analyses/3')
+  await screen.findByText(/No rule matched this log/)
+  expect(screen.getByText('Not found')).toBeTruthy()
+  expect(screen.getByText('None')).toBeTruthy()
+})
+
+test('an analysis that does not exist says so', async () => {
+  open('#/analyses/99')
+  expect((await screen.findByRole('alert')).textContent).toBe('Not found.')
+})
+
+test('the menu switches pages', async () => {
+  open('#/')
+  await userEvent.click(within(screen.getByRole('navigation')).getByRole('link', { name: 'Recurring failures' }))
+  await screen.findByRole('heading', { name: 'Recurring failures' })
+})
