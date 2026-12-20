@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { AnalysisView } from './AnalysisView'
 import { createAnalysis, MAX_LOG_LENGTH, type Analysis } from './api'
+import { RecentAnalyses } from './RecentAnalyses'
 
 export function SubmitPage() {
   const [log, setLog] = useState('')
@@ -56,6 +57,8 @@ export function SubmitPage() {
       </form>
       {error && <p role="alert">{error}</p>}
       {analysis && <AnalysisView analysis={analysis} />}
+      {/* A new key makes React load the list again after each new analysis. */}
+      <RecentAnalyses key={analysis?.id} />
     </>
   )
 }

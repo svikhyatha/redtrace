@@ -65,3 +65,20 @@ dd {
   margin: 0;
   overflow-wrap: anywhere;
 }
+
+.recent {
+  padding: 0;
+  list-style: none;
+}
+
+.recent li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.recent code {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

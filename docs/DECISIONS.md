@@ -57,6 +57,7 @@
 - D-054 One jar for the demo (2026-12-20): the Maven package step copies frontend/dist into the backend jar, so Spring Boot serves the pages and the endpoints on port 8080. This replaces the /api prefix from D-052: the pages call /analyses and /groups directly, and Vite passes these on during development. npm run build is a separate step before packaging, on purpose: Maven does not run npm, so Java work needs no Node. Known limits: when frontend/dist is missing the jar is built without pages and without a warning, and when it is old the jar holds the old pages.
 - D-055 License (2026-12-20): MIT, because it is short and common for portfolio projects. docs/PROJECT_CONTEXT.md was removed: it described the plan from before D-046.
 - D-056 CI (2026-12-20): one GitHub Actions job on Linux for every push to main and every pull request. It lints and builds the pages, runs the tests of all modules including the SQL tests against a temporary PostgreSQL 19, then starts the jar and requests a page and an endpoint. It uses no secrets and only has read access. It never runs the held-out set. This is about keeping the code working and is not part of the evaluation.
+- D-057 Recent analyses (2026-12-20): the submit page lists the 10 newest analyses from GET /analyses, with links to their detail pages, because a failure seen only once could not be found in the UI. It is part of the submit page, so there are still three pages.
 
 ## Open
 - (IDE decided: see D-009)

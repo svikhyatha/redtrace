@@ -47,6 +47,11 @@ export function getAnalysis(id: string) {
   return call<Analysis>(`/analyses/${id}`)
 }
 
+/** Newest first. */
+export function getAnalyses() {
+  return call<Analysis[]>('/analyses')
+}
+
 export function getGroups() {
   return call<Group[]>('/groups')
 }
