@@ -2,7 +2,12 @@ package io.github.svikhyatha.redtrace.analyses;
 
 import io.github.svikhyatha.redtrace.analyzer.analysis.AnalysisResult;
 import io.github.svikhyatha.redtrace.analyzer.baseline.FailureClass;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.Instant;
 import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.Optional;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
@@ -20,15 +25,60 @@ public class JdbcAnalysisStore implements AnalysisStore {
         return jdbc.sql("""
                         INSERT INTO analyses (failure_class, also_matched, evidence, fingerprint, failing_step)
                         VALUES (?, ?, ?, ?, ?)
-                        RETURNING id, created_at
+                        RETURNING *
                         """)
                 .param(r.failureClass().name())
                 .param(r.alsoMatched().stream().map(FailureClass::name).toArray(String[]::new))
                 .param(r.evidence().toArray(String[]::new))
                 .param(r.fingerprint().orElse(null))
                 .param(r.failingStep())
-                .query((rs, row) -> AnalysisResponse.from(rs.getLong("id"),
-                        rs.getObject("created_at", OffsetDateTime.class).toInstant(), r))
+                .query(JdbcAnalysisStore::analysis)
                 .single();
+    }
+
+    @Override
+    public Optional<AnalysisResponse> findById(long id) {
+        return jdbc.sql("SELECT * FROM analyses WHERE id = ?").param(id)
+                .query(JdbcAnalysisStore::analysis).optional();
+    }
+
+    @Override
+    public List<AnalysisResponse> findRecent() {
+        return jdbc.sql("SELECT * FROM analyses ORDER BY id DESC LIMIT ?").param(MAX_ROWS)
+                .query(JdbcAnalysisStore::analysis).list();
+    }
+
+    @Override
+    public List<GroupResponse> findGroups() {
+        return jdbc.sql("""
+                        SELECT g.*, a.failure_class, a.evidence
+                        FROM (SELECT fingerprint, count(*) AS size, min(created_at) AS first_seen,
+                                     max(created_at) AS last_seen, max(id) AS latest_id
+                              FROM analyses
+                              WHERE fingerprint IS NOT NULL
+                              GROUP BY fingerprint) g
+                        JOIN analyses a ON a.id = g.latest_id
+                        ORDER BY g.size DESC, g.latest_id DESC
+                        LIMIT ?
+                        """)
+                .param(MAX_ROWS)
+                .query((rs, row) -> new GroupResponse(rs.getString("fingerprint"), rs.getLong("size"),
+                        time(rs, "first_seen"), time(rs, "last_seen"), rs.getLong("latest_id"),
+                        rs.getString("failure_class"), strings(rs, "evidence")))
+                .list();
+    }
+
+    private static AnalysisResponse analysis(ResultSet rs, int row) throws SQLException {
+        return new AnalysisResponse(rs.getLong("id"), time(rs, "created_at"), rs.getString("failure_class"),
+                strings(rs, "also_matched"), strings(rs, "evidence"), rs.getString("fingerprint"),
+                rs.getString("failing_step"));
+    }
+
+    private static Instant time(ResultSet rs, String column) throws SQLException {
+        return rs.getObject(column, OffsetDateTime.class).toInstant();
+    }
+
+    private static List<String> strings(ResultSet rs, String column) throws SQLException {
+        return List.of((String[]) rs.getArray(column).getArray());
     }
 }

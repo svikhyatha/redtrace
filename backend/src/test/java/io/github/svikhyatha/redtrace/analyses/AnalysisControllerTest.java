@@ -2,6 +2,7 @@ package io.github.svikhyatha.redtrace.analyses;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 import org.junit.jupiter.api.Test;
@@ -13,7 +14,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 class AnalysisControllerTest {
     private final FakeAnalysisStore store = new FakeAnalysisStore();
     private final MockMvc mvc = MockMvcBuilders
-            .standaloneSetup(new AnalysisController(new AnalysisService(store))).build();
+            .standaloneSetup(new AnalysisController(new AnalysisService(store), store)).build();
 
     private MvcResult postJson(String json) throws Exception {
         return mvc.perform(post("/analyses").contentType(MediaType.APPLICATION_JSON).content(json)).andReturn();
@@ -46,5 +47,43 @@ class AnalysisControllerTest {
     @Test
     void brokenJsonIsRejectedWith400() throws Exception {
         assertEquals(400, postJson("{not json").getResponse().getStatus());
+    }
+
+    private MvcResult getUrl(String url) throws Exception {
+        return mvc.perform(get(url)).andReturn();
+    }
+
+    @Test
+    void listIsEmptyBeforeAnythingIsStored() throws Exception {
+        MvcResult res = getUrl("/analyses");
+        assertEquals(200, res.getResponse().getStatus());
+        assertEquals("[]", res.getResponse().getContentAsString());
+    }
+
+    @Test
+    void listShowsTheNewestFirst() throws Exception {
+        postJson("{\"log\":\"first\"}");
+        postJson("{\"log\":\"second\"}");
+        String body = getUrl("/analyses").getResponse().getContentAsString();
+        assertTrue(body.startsWith("[{\"id\":2,"), body);
+        assertTrue(body.contains("{\"id\":1,"), body);
+    }
+
+    @Test
+    void oneAnalysisIsTheSameAsThePostResponse() throws Exception {
+        String created = postJson("{\"log\":\"hello\"}").getResponse().getContentAsString();
+        MvcResult res = getUrl("/analyses/1");
+        assertEquals(200, res.getResponse().getStatus());
+        assertEquals(created, res.getResponse().getContentAsString());
+    }
+
+    @Test
+    void unknownIdIs404() throws Exception {
+        assertEquals(404, getUrl("/analyses/99").getResponse().getStatus());
+    }
+
+    @Test
+    void idThatIsNotANumberIs400() throws Exception {
+        assertEquals(400, getUrl("/analyses/abc").getResponse().getStatus());
     }
 }
