@@ -4,6 +4,11 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from './App'
 import { MAX_LOG_LENGTH, type Analysis, type Group } from './api'
+import contract from './contract.json'
+
+// The JSON that the backend's ContractTest checks against the real controllers.
+// The types here make `npm run build` fail if api.ts expects a field that is not in it.
+const agreed: { request: { log: string }; analysis: Analysis; group: Group } = contract
 
 // A small fake backend. Each test fills these, and fetch answers from them.
 let analyses: Analysis[]
@@ -12,25 +17,20 @@ let failWith: number | null
 
 function analysis(id: number, changes: Partial<Analysis> = {}): Analysis {
   return {
+    ...agreed.analysis,
     id,
-    createdAt: '2026-12-20T10:00:00Z',
-    failureClass: 'INFRA_NETWORK',
     alsoMatched: [],
     evidence: [`evidence ${id}`],
     fingerprint: `print-${id}`,
-    failingStep: 'Run x',
     ...changes,
   }
 }
 
 function group(count: number, evidence: string): Group {
   return {
+    ...agreed.group,
     fingerprint: evidence,
     count,
-    firstSeen: '2026-12-20T10:00:00Z',
-    lastSeen: '2026-12-20T11:00:00Z',
-    latestId: 7,
-    failureClass: 'INFRA_NETWORK',
     evidence: [evidence],
   }
 }
@@ -39,7 +39,9 @@ async function fakeFetch(path: string, options?: RequestInit) {
   if (failWith) return new Response('', { status: failWith })
   if (path === '/groups') return Response.json(groups)
   if (path === '/analyses' && options?.method === 'POST') {
-    const { log } = JSON.parse(String(options.body))
+    const body = JSON.parse(String(options.body))
+    expect(Object.keys(body)).toEqual(Object.keys(agreed.request))
+    const { log } = body
     const created = analysis(analyses.length + 1, { evidence: [log] })
     analyses = [created, ...analyses]
     return Response.json(created, { status: 201 })

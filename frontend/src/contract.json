@@ -1,0 +1,23 @@
+{
+  "request": {
+    "log": "some log"
+  },
+  "analysis": {
+    "id": 1,
+    "createdAt": "2026-12-20T10:00:00Z",
+    "failureClass": "INFRA_NETWORK",
+    "alsoMatched": ["CODE_REGRESSION"],
+    "evidence": ["curl: (22) The requested URL returned error: 503"],
+    "fingerprint": "abc",
+    "failingStep": "Run x"
+  },
+  "group": {
+    "fingerprint": "abc",
+    "count": 2,
+    "firstSeen": "2026-12-20T10:00:00Z",
+    "lastSeen": "2026-12-20T11:00:00Z",
+    "latestId": 7,
+    "failureClass": "INFRA_NETWORK",
+    "evidence": ["curl: (22) The requested URL returned error: 503"]
+  }
+}
