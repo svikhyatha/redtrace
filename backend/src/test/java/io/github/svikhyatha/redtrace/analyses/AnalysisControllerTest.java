@@ -49,6 +49,20 @@ class AnalysisControllerTest {
         assertEquals(400, postJson("{not json").getResponse().getStatus());
     }
 
+    @Test
+    void onlyAGithubRunLinkIsAccepted() throws Exception {
+        String run = "https://github.com/a/b/actions/runs/123";
+        MvcResult ok = postJson("{\"log\":\"x\",\"runUrl\":\"" + run + "/job/9\"}");
+        assertEquals(201, ok.getResponse().getStatus());
+        assertTrue(ok.getResponse().getContentAsString().contains("\"runUrl\":\"" + run + "\""));
+        for (String bad : new String[] {"", "javascript:alert(1)", "http://github.com/a/b/actions/runs/123",
+                "https://github.com.evil.example/a/b/actions/runs/123", "https://github.com/a/b", run + "x",
+                "see " + run}) {
+            assertEquals(400, postJson("{\"log\":\"x\",\"runUrl\":\"" + bad + "\"}").getResponse().getStatus(), bad);
+        }
+        assertEquals(1, store.saved.size());
+    }
+
     private MvcResult getUrl(String url) throws Exception {
         return mvc.perform(get(url)).andReturn();
     }

@@ -26,7 +26,7 @@ public class AnalysisController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public AnalysisResponse create(@Valid @RequestBody AnalysisRequest request) {
-        return service.analyze(request.log());
+        return service.analyze(request.log(), request.runUrl());
     }
 
     @GetMapping

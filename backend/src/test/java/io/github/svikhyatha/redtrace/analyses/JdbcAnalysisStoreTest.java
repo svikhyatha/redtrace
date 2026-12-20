@@ -25,23 +25,29 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 @EnabledIfEnvironmentVariable(named = "REDTRACE_DB_TEST", matches = "true")
 class JdbcAnalysisStoreTest {
+    private static final String RUN = "https://github.com/a/b/actions/runs/123";
+
     @Autowired
     private AnalysisStore store;
 
     private AnalysisResponse save(String fingerprint, String evidence) {
+        return save(fingerprint, evidence, null);
+    }
+
+    private AnalysisResponse save(String fingerprint, String evidence, String runUrl) {
         return store.save(new AnalysisResult(FailureClass.INFRA_NETWORK, List.of(), List.of(evidence),
-                Optional.ofNullable(fingerprint), null));
+                Optional.ofNullable(fingerprint), null), runUrl);
     }
 
     @Test
     void allFieldsAreStoredAndReadBack() {
         AnalysisResponse saved = store.save(new AnalysisResult(FailureClass.CODE_REGRESSION,
                 List.of(FailureClass.INFRA_NETWORK), List.of("a \"quoted\", {line}", "\u2717 failed \u65e5\u672c"),
-                Optional.of("abc"), "Run x"));
+                Optional.of("abc"), "Run x"), RUN);
         assertNotNull(saved.createdAt());
         AnalysisResponse expected = new AnalysisResponse(saved.id(), saved.createdAt(), "CODE_REGRESSION",
                 List.of("INFRA_NETWORK"), List.of("a \"quoted\", {line}", "\u2717 failed \u65e5\u672c"), "abc",
-                "Run x");
+                "Run x", RUN);
         assertEquals(expected, saved);
         assertEquals(expected, store.findById(saved.id()).orElseThrow());
     }
@@ -49,10 +55,11 @@ class JdbcAnalysisStoreTest {
     @Test
     void missingFingerprintAndStepAreReadBackAsNull() {
         long id = store.save(
-                new AnalysisResult(FailureClass.UNKNOWN, List.of(), List.of(), Optional.empty(), null)).id();
+                new AnalysisResult(FailureClass.UNKNOWN, List.of(), List.of(), Optional.empty(), null), null).id();
         AnalysisResponse r = store.findById(id).orElseThrow();
         assertNull(r.fingerprint());
         assertNull(r.failingStep());
+        assertNull(r.runUrl());
         assertEquals(List.of(), r.evidence());
     }
 
@@ -84,5 +91,22 @@ class JdbcAnalysisStoreTest {
         assertEquals(new GroupResponse(big, 2, newest.createdAt(), newest.createdAt(), newest.id(),
                 "INFRA_NETWORK", List.of("new")), mine.get(0));
         assertEquals(1, mine.get(1).count());
+    }
+
+    @Test
+    void oneRunCountsOnceAndAnalysesWithoutARunCountEach() {
+        String print = UUID.randomUUID().toString();
+        save(print, "x", RUN);
+        save(print, "x", RUN);
+        assertEquals(1, count(print));
+        save(print, "x", RUN + "4");
+        assertEquals(2, count(print));
+        save(print, "x");
+        save(print, "x");
+        assertEquals(4, count(print));
+    }
+
+    private long count(String fingerprint) {
+        return store.findGroups().stream().filter(g -> g.fingerprint().equals(fingerprint)).findFirst().orElseThrow().count();
     }
 }

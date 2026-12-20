@@ -43,7 +43,8 @@ class ContractTest {
     @Test
     void anAnalysisHasTheAgreedFields() throws Exception {
         store.saved.add(new AnalysisResponse(1, Instant.parse("2026-12-20T10:00:00Z"), "INFRA_NETWORK",
-                List.of("CODE_REGRESSION"), List.of("curl: (22) The requested URL returned error: 503"), "abc", "Run x"));
+                List.of("CODE_REGRESSION"), List.of("curl: (22) The requested URL returned error: 503"), "abc", "Run x",
+                "https://github.com/some-org/some-repo/actions/runs/123"));
         assertEquals(contract("analysis"), getJson("/analyses/1"));
         assertEquals(contract("analysis"), getJson("/analyses").get(0));
     }

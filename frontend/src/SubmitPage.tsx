@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { AnalysisView } from './AnalysisView'
-import { createAnalysis, MAX_LOG_LENGTH, type Analysis } from './api'
+import { createAnalysis, MAX_LOG_LENGTH, RUN_URL_PATTERN, type Analysis } from './api'
 import { EXAMPLES } from './examples'
 import { RecentAnalyses } from './RecentAnalyses'
 
 export function SubmitPage() {
   const [log, setLog] = useState('')
+  const [runUrl, setRunUrl] = useState('')
   const [analysis, setAnalysis] = useState<Analysis | null>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -17,7 +18,9 @@ export function SubmitPage() {
     setError('')
     setAnalysis(null)
     try {
-      setAnalysis(await createAnalysis(log))
+      setAnalysis(await createAnalysis(log, runUrl.trim() || null))
+      // The next log is probably from another run.
+      setRunUrl('')
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
     } finally {
@@ -62,6 +65,18 @@ export function SubmitPage() {
         {tooLong && (
           <p role="alert">This log is too long. The limit is {MAX_LOG_LENGTH.toLocaleString()} characters.</p>
         )}
+        <label className="run">
+          Link to the GitHub run (optional)
+          <input
+            type="url"
+            maxLength={500}
+            pattern={RUN_URL_PATTERN}
+            title="A link like https://github.com/owner/repository/actions/runs/123"
+            placeholder="https://github.com/owner/repository/actions/runs/123"
+            value={runUrl}
+            onChange={(event) => setRunUrl(event.target.value)}
+          />
+        </label>
         <button disabled={busy || tooLong || log.trim() === ''}>{busy ? 'Analyzing...' : 'Analyze'}</button>
       </form>
       {error && <p role="alert">{error}</p>}

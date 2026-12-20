@@ -13,8 +13,8 @@ class FakeAnalysisStore implements AnalysisStore {
     List<GroupResponse> groups = List.of();
 
     @Override
-    public AnalysisResponse save(AnalysisResult result) {
-        AnalysisResponse r = AnalysisResponse.from(saved.size() + 1, TIME, result);
+    public AnalysisResponse save(AnalysisResult result, String runUrl) {
+        AnalysisResponse r = AnalysisResponse.from(saved.size() + 1, TIME, result, runUrl);
         saved.add(r);
         return r;
     }

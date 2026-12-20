@@ -11,7 +11,7 @@ import java.util.Optional;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
-/** Keeps analyses in the PostgreSQL table created by V1__create_analyses.sql. */
+/** Keeps analyses in the PostgreSQL table created by the Flyway files in db/migration. */
 @Repository
 public class JdbcAnalysisStore implements AnalysisStore {
     private final JdbcClient jdbc;
@@ -21,10 +21,10 @@ public class JdbcAnalysisStore implements AnalysisStore {
     }
 
     @Override
-    public AnalysisResponse save(AnalysisResult r) {
+    public AnalysisResponse save(AnalysisResult r, String runUrl) {
         return jdbc.sql("""
-                        INSERT INTO analyses (failure_class, also_matched, evidence, fingerprint, failing_step)
-                        VALUES (?, ?, ?, ?, ?)
+                        INSERT INTO analyses (failure_class, also_matched, evidence, fingerprint, failing_step, run_url)
+                        VALUES (?, ?, ?, ?, ?, ?)
                         RETURNING *
                         """)
                 .param(r.failureClass().name())
@@ -32,6 +32,7 @@ public class JdbcAnalysisStore implements AnalysisStore {
                 .param(r.evidence().toArray(String[]::new))
                 .param(r.fingerprint().orElse(null))
                 .param(r.failingStep())
+                .param(runUrl)
                 .query(JdbcAnalysisStore::analysis)
                 .single();
     }
@@ -52,7 +53,8 @@ public class JdbcAnalysisStore implements AnalysisStore {
     public List<GroupResponse> findGroups() {
         return jdbc.sql("""
                         SELECT g.*, a.failure_class, a.evidence
-                        FROM (SELECT fingerprint, count(*) AS size, min(created_at) AS first_seen,
+                        FROM (SELECT fingerprint, count(DISTINCT coalesce(run_url, id::text)) AS size,
+                                     min(created_at) AS first_seen,
                                      max(created_at) AS last_seen, max(id) AS latest_id
                               FROM analyses
                               WHERE fingerprint IS NOT NULL
@@ -71,7 +73,7 @@ public class JdbcAnalysisStore implements AnalysisStore {
     private static AnalysisResponse analysis(ResultSet rs, int row) throws SQLException {
         return new AnalysisResponse(rs.getLong("id"), time(rs, "created_at"), rs.getString("failure_class"),
                 strings(rs, "also_matched"), strings(rs, "evidence"), rs.getString("fingerprint"),
-                rs.getString("failing_step"));
+                rs.getString("failing_step"), rs.getString("run_url"));
     }
 
     private static Instant time(ResultSet rs, String column) throws SQLException {

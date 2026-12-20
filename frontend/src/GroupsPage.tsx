@@ -7,7 +7,10 @@ export function GroupsPage() {
   return (
     <>
       <h1>Recurring failures</h1>
-      <p>Failures with the same fingerprint, seen at least twice. The same log sent twice also counts as two.</p>
+      <p>
+        Failures with the same fingerprint, seen at least twice. One GitHub run counts once. A log sent without a run
+        link counts every time.
+      </p>
       {error && <p role="alert">{error}</p>}
       {!data && !error && <p>Loading...</p>}
       {recurring?.length === 0 && <p>No failure has been seen twice yet.</p>}

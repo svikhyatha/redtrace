@@ -41,7 +41,7 @@ There is no machine learning and no LLM. Every answer comes from a rule you can 
 
 | Endpoint | Purpose |
 |---|---|
-| `POST /analyses` | analyze `{"log": "..."}` and store the result |
+| `POST /analyses` | analyze `{"log": "...", "runUrl": "..."}` and store the result; `runUrl` is an optional link to the GitHub run |
 | `GET /analyses` | the newest 100 analyses |
 | `GET /analyses/{id}` | one analysis |
 | `GET /groups` | analyses grouped by fingerprint, largest group first |
@@ -127,7 +127,7 @@ All numbers, every mistake and the limits are in [docs/RESULTS.md](docs/RESULTS.
 ## Known limits
 
 - It runs locally, for one user, without a login.
-- The same log sent twice counts as two failures, because Redtrace does not know which CI run a log came from.
+- A failure in one CI run counts once only if the run link was given. Logs without a link count every time.
 - Failures are grouped only when their evidence lines match after removing things like timestamps and run ids. The same failure can end up in two groups, for example when a line number changes.
 - Logs are limited to 1,000,000 characters, and lists to 100 rows.
 

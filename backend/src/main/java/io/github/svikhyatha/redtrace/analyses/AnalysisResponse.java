@@ -6,12 +6,13 @@ import java.time.Instant;
 import java.util.List;
 
 /**
- * One stored analysis. fingerprint and failingStep are null when there is none.
+ * One stored analysis. fingerprint, failingStep and runUrl are null when there is none.
  */
 public record AnalysisResponse(long id, Instant createdAt, String failureClass, List<String> alsoMatched,
-                               List<String> evidence, String fingerprint, String failingStep) {
+                               List<String> evidence, String fingerprint, String failingStep,
+                               String runUrl) {
 
-    static AnalysisResponse from(long id, Instant createdAt, AnalysisResult r) {
+    static AnalysisResponse from(long id, Instant createdAt, AnalysisResult r, String runUrl) {
         return new AnalysisResponse(
                 id,
                 createdAt,
@@ -19,6 +20,7 @@ public record AnalysisResponse(long id, Instant createdAt, String failureClass, 
                 r.alsoMatched().stream().map(FailureClass::name).toList(),
                 r.evidence(),
                 r.fingerprint().orElse(null),
-                r.failingStep());
+                r.failingStep(),
+                runUrl);
     }
 }

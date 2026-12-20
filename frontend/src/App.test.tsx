@@ -8,7 +8,7 @@ import contract from './contract.json'
 
 // The JSON that the backend's ContractTest checks against the real controllers.
 // The types here make `npm run build` fail if api.ts expects a field that is not in it.
-const agreed: { request: { log: string }; analysis: Analysis; group: Group } = contract
+const agreed: { request: { log: string; runUrl: string }; analysis: Analysis; group: Group } = contract
 
 // A small fake backend. Each test fills these, and fetch answers from them.
 let analyses: Analysis[]
@@ -22,6 +22,7 @@ function analysis(id: number, changes: Partial<Analysis> = {}): Analysis {
     alsoMatched: [],
     evidence: [`evidence ${id}`],
     fingerprint: `print-${id}`,
+    runUrl: null,
     ...changes,
   }
 }
@@ -41,8 +42,8 @@ async function fakeFetch(path: string, options?: RequestInit) {
   if (path === '/analyses' && options?.method === 'POST') {
     const body = JSON.parse(String(options.body))
     expect(Object.keys(body)).toEqual(Object.keys(agreed.request))
-    const { log } = body
-    const created = analysis(analyses.length + 1, { evidence: [log] })
+    const { log, runUrl } = body
+    const created = analysis(analyses.length + 1, { evidence: [log], runUrl })
     analyses = [created, ...analyses]
     return Response.json(created, { status: 201 })
   }
@@ -81,6 +82,26 @@ test('analyzing a log shows the result and adds it to the recent list', async ()
   const recent = await screen.findByRole('link', { name: '#1 INFRA_NETWORK' })
   expect(recent.getAttribute('href')).toBe('#/analyses/1')
   expect(screen.getAllByText('some log', { selector: 'pre' })).toHaveLength(1)
+})
+
+test('the run link is sent, shown, and cleared for the next log', async () => {
+  open('#/')
+  const runBox = screen.getByLabelText<HTMLInputElement>(/Link to the GitHub run/)
+  await userEvent.type(logBox(), 'some log')
+  await userEvent.type(runBox, 'https://example.com/a/b/actions/runs/1')
+  await userEvent.click(analyzeButton())
+  expect(analyses).toHaveLength(0)
+
+  await userEvent.clear(runBox)
+  await userEvent.type(runBox, agreed.request.runUrl)
+  await userEvent.click(analyzeButton())
+  const link = await screen.findByRole('link', { name: 'some-org/some-repo/actions/runs/123' })
+  expect(link.getAttribute('href')).toBe(agreed.request.runUrl)
+  expect(runBox.value).toBe('')
+
+  await userEvent.click(analyzeButton())
+  await screen.findByRole('link', { name: '#2 INFRA_NETWORK' })
+  expect(analyses[0].runUrl).toBeNull()
 })
 
 test('a chosen file fills the text box', async () => {

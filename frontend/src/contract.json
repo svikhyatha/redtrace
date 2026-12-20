@@ -1,6 +1,7 @@
 {
   "request": {
-    "log": "some log"
+    "log": "some log",
+    "runUrl": "https://github.com/some-org/some-repo/actions/runs/123"
   },
   "analysis": {
     "id": 1,
@@ -9,7 +10,8 @@
     "alsoMatched": ["CODE_REGRESSION"],
     "evidence": ["curl: (22) The requested URL returned error: 503"],
     "fingerprint": "abc",
-    "failingStep": "Run x"
+    "failingStep": "Run x",
+    "runUrl": "https://github.com/some-org/some-repo/actions/runs/123"
   },
   "group": {
     "fingerprint": "abc",

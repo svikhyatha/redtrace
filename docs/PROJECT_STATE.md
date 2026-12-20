@@ -24,9 +24,9 @@ M2, M3 (backend) and M4 (React) are done. The analyzer library and CLI exist, an
 
 ## Implemented features
 - analyzer: log cleaning, evidence lines, classification, fingerprint, baselines, evaluation harness (A1 frozen at 4e55e4b and run once on held-out Set B, Run 7, D-062; A2 frozen at 17b9179 and run once on Set C, Run 9, D-063 and D-064), CLI (the CLI uses A0).
-- backend: Spring Boot 4.1.3 on Java 25, health endpoint, POST /analyses (uses A2, stores the result with Flyway and JdbcClient), GET /analyses, GET /analyses/{id}, GET /groups.
+- backend: Spring Boot 4.1.3 on Java 25, health endpoint, POST /analyses (uses A2, stores the result with Flyway and JdbcClient), GET /analyses, GET /analyses/{id}, GET /groups. An optional GitHub run link makes one run count once per group (D-067).
 - frontend: submit page (paste a log, choose a file or try a made-up example, see the result and the 10 newest analyses), recurring failures page, analysis detail page.
-- CI: .github/workflows/ci.yml runs all tests, including the SQL tests and the 10 frontend tests, on every push (D-056, D-058).
+- CI: .github/workflows/ci.yml runs all tests, including the SQL tests and the 11 frontend tests, on every push (D-056, D-058).
 
 ## Repository
 - GitHub: https://github.com/svikhyatha/redtrace (public)

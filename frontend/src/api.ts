@@ -7,6 +7,7 @@ export type Analysis = {
   evidence: string[]
   fingerprint: string | null
   failingStep: string | null
+  runUrl: string | null
 }
 
 /** Same fields as GroupResponse in the backend. */
@@ -23,6 +24,9 @@ export type Group = {
 /** Same limit as AnalysisRequest in the backend. */
 export const MAX_LOG_LENGTH = 1_000_000
 
+/** Same rule as AnalysisRequest in the backend, as an HTML pattern. */
+export const RUN_URL_PATTERN = String.raw`https:\/\/github\.com\/[\w.\-]+\/[\w.\-]+\/actions\/runs\/\d+([\/?#].*)?`
+
 async function call<T>(path: string, options?: RequestInit): Promise<T> {
   const response = await fetch(path, options)
   if (response.status === 404) {
@@ -35,11 +39,11 @@ async function call<T>(path: string, options?: RequestInit): Promise<T> {
   return response.json()
 }
 
-export function createAnalysis(log: string) {
+export function createAnalysis(log: string, runUrl: string | null) {
   return call<Analysis>('/analyses', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ log }),
+    body: JSON.stringify({ log, runUrl }),
   })
 }
 

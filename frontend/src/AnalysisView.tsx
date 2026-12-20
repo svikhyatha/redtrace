@@ -18,6 +18,14 @@ export function AnalysisView({ analysis }: { analysis: Analysis }) {
             <dd>{analysis.alsoMatched.join(', ')}</dd>
           </>
         )}
+        {analysis.runUrl && (
+          <>
+            <dt>GitHub run</dt>
+            <dd>
+              <a href={analysis.runUrl}>{analysis.runUrl.replace('https://github.com/', '')}</a>
+            </dd>
+          </>
+        )}
         <dt>Fingerprint</dt>
         <dd>
           <code>{analysis.fingerprint ?? 'None'}</code>

@@ -50,6 +50,17 @@ button {
   font: inherit;
 }
 
+.run,
+.run input {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.run input {
+  padding: 0.5rem;
+  font: inherit;
+}
+
 h2,
 [role='alert'] {
   color: var(--accent);
