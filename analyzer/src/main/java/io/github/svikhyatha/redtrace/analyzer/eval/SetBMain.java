@@ -13,6 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.List;
+import java.util.function.Function;
 
 /**
  * Runs B0, B1, B2, A0 and A1 on one split of Set B. The dev split is printed and can be run any time.
@@ -48,19 +49,24 @@ public final class SetBMain {
             out.print(render(DATASET, jobs, KeywordRules.load(Path.of(args[2]))));
             return 0;
         }
-        Path frozen = setB.resolve(FROZEN_FILE);
+        KeywordRules rules = KeywordRules.load(Path.of(args[2]));
+        return heldOut(setB, Path.of(args[1]), Path.of(args[4]), jobs -> render(Report.HELD_OUT, jobs, rules), out, err);
+    }
+
+    /** The locks of D-059, shared with Set C: frozen rules, a new report file, and nothing written on failure. */
+    static int heldOut(Path setDir, Path dataDir, Path report, Function<List<SetAJob>, String> render,
+                       PrintStream out, PrintStream err) throws IOException {
+        Path frozen = setDir.resolve(FROZEN_FILE);
         if (!Files.isRegularFile(frozen)) {
-            err.println("refused: the held-out split is run once at M5, after the rules are frozen (no " + FROZEN_FILE + ")");
+            err.println("refused: the held-out split is run once, after the rules are frozen (no " + FROZEN_FILE + ")");
             return 2;
         }
-        Path report = Path.of(args[4]);
         if (Files.exists(report)) {
             err.println("refused: the report file already exists, and the held-out split is run only once: " + report);
             return 2;
         }
-        List<SetAJob> jobs = SetBLoader.load(setB, Path.of(args[1]), "heldout");
-        String text = "Rules frozen: " + Files.readString(frozen).strip() + "\n\n"
-                + render(Report.HELD_OUT, jobs, KeywordRules.load(Path.of(args[2])));
+        List<SetAJob> jobs = SetBLoader.load(setDir, dataDir, "heldout");
+        String text = "Rules frozen: " + Files.readString(frozen).strip() + "\n\n" + render.apply(jobs);
         Files.writeString(report, text, StandardOpenOption.CREATE_NEW);
         out.println("held-out report written to " + report);
         return 0;

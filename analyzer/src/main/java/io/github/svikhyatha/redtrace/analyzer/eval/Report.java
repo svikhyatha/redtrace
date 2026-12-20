@@ -12,8 +12,11 @@ import java.util.Set;
 
 /** Plain-text report for one baseline on Set A. Counts only, never an accuracy percentage. */
 public final class Report {
-    /** The only data set that is not a development set. */
+    /** The held-out set of A1. With SET_C the only data sets that are not development sets. */
     public static final String HELD_OUT = "Set B held-out";
+
+    /** The held-out set of A2 (D-063). */
+    public static final String SET_C = "Set C held-out";
 
     public static final String NOT_BLIND =
             "Note: B2 is not blind. Its authors had read the Set A logs. Set A is a development set.\n";
@@ -30,7 +33,7 @@ public final class Report {
     }
 
     static String kind(String dataset) {
-        return dataset.equals(HELD_OUT) ? "held-out set" : "development set";
+        return dataset.equals(HELD_OUT) || dataset.equals(SET_C) ? "held-out set" : "development set";
     }
 
     /** Same report for another data set label, for example "Set B dev". "Set A" keeps the original notes. */
@@ -61,12 +64,18 @@ public final class Report {
         } else if (name.equals("A1")) {
             sb.append(setA ? "Note: A1 rules were changed after the A0 results on the Set B dev split were read (D-049). "
                     + "Set A is a development set; it is only used here to check that A1 did not get worse than A0.\n"
-                    : dataset.equals(HELD_OUT)
+                    : kind(dataset).equals("held-out set")
                     ? "Note: A1 rules were changed using the Set B dev split only (D-049) and were frozen before this run. "
                     + "The author of the rules also wrote these faults, so the split was not used for tuning but is "
                     + "not unknown to the author.\n"
                     : "Note: A1 rules were changed after the A0 results on the Set B dev split were read (D-049), so "
                     + "this dev split is no longer blind to A1. No rule was taken from the held-out split.\n");
+        } else if (name.equals("A2")) {
+            sb.append(dataset.equals(SET_C)
+                    ? "Note: A2 rules were written from A1 misses on Set B (D-064) and were frozen before this run. The author "
+                    + "of the rules also wrote these faults and knew them when writing the rules.\n"
+                    : "Note: A2 rules were written after reading the A1 misses on all of Set B (D-064), so these counts are "
+                    + "a fit, not a result.\n");
         }
         return sb.toString();
     }
