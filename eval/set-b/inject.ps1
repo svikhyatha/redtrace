@@ -1,9 +1,10 @@
 param(
+  [string]$Set = $PSScriptRoot,
   [string]$Repo = "C:\Users\svikh\dev\redtrace-setb",
   [string[]]$Only = @()
 )
 $ErrorActionPreference = "Stop"
-$here = Split-Path -Parent $MyInvocation.MyCommand.Path
+$here = (Resolve-Path $Set).Path
 $rows = Import-Csv (Join-Path $here "manifest.csv")
 Set-Location $Repo
 if ((git rev-parse --abbrev-ref HEAD) -ne "main") { throw "Repo must be on main" }

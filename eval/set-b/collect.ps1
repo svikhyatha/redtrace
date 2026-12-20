@@ -1,9 +1,10 @@
 param(
+  [string]$Set = $PSScriptRoot,
   [string]$Downloads = "$env:USERPROFILE\Downloads",
   [string]$Data = "C:\Users\svikh\redtrace-data\setb",
   [int]$Hours = 24
 )
-$here = Split-Path -Parent $MyInvocation.MyCommand.Path
+$here = (Resolve-Path $Set).Path
 $man = Import-Csv (Join-Path $here "manifest.csv")
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $fx = Join-Path $Data "fixtures"

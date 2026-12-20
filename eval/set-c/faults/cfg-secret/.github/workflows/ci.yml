@@ -1,0 +1,25 @@
+name: ci
+
+on:
+  push:
+    branches: [main, 'case/**']
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Print run info
+        run: echo "redtrace-setb case=${{ github.ref_name }}"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Check token
+        env:
+          API_TOKEN: ${{ secrets.REFERENCE_TOKEN }}
+        run: echo "token length ${#API_TOKEN} ${API_TOKEN:?}"
+      - name: Fetch reference data
+        run: bash scripts/fetch.sh
+      - name: Build and test
+        run: mvn -B verify

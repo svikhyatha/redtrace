@@ -1,0 +1,11 @@
+case_id,split,class,cause_id,role,fault_label,gold_phrase
+k31,heldout,INFRA_NETWORK,net-empty,first,server closes the connection without an answer,Empty reply from server
+k32,heldout,INFRA_NETWORK,net-partial,first,download stops in the middle,curl: (18)
+k33,heldout,INFRA_NETWORK,net-git,first,git clone: host does not resolve,Could not resolve host: git.redtrace-setb.invalid
+k34,heldout,INFRA_NETWORK,net-mavenrepo,first,Maven repository host does not resolve,Could not transfer artifact io.redtrace.setb:refdata
+k35,heldout,CONFIG_WORKFLOW,cfg-node,first,impossible Node version,Unable to find Node version '99'
+k36,heldout,CONFIG_WORKFLOW,cfg-secret,first,secret is not set,API_TOKEN: parameter null or not set
+k37,heldout,CONFIG_WORKFLOW,cfg-pom,first,workflow names a missing POM file,POM file app/pom.xml specified with the -f/--file command line argument does not exist
+k38,heldout,CONFIG_WORKFLOW,cfg-wrapper,first,workflow calls a missing Maven wrapper,./mvnw: No such file or directory
+k39,heldout,CODE_REGRESSION,code-status,first,wrong text for HTTP status 504 (test fails),expected: <504 Gateway Timeout> but was: <503 Service Unavailable>
+k40,heldout,DEPENDENCY_RESOLUTION,dep-parent,first,nonexistent parent POM,setb-parent:pom:7.0.0
