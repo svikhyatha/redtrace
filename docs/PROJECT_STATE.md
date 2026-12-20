@@ -1,9 +1,9 @@
 # Project state
 
-Last updated: 2026-12-21 (held-out run done)
+Last updated: 2026-12-21 (Set C run done, app uses A2)
 
 ## Summary
-M2, M3 (backend) and M4 (React) are done. The analyzer library and CLI exist, and the backend has POST /analyses, which stores its result in PostgreSQL (D-050). GET /analyses, GET /analyses/{id} and GET /groups exist (D-051). The three pages exist in frontend/ (D-052, D-053). The jar serves the pages and the endpoints on port 8080 (D-054). Held-out run done (Run 7). Next: blind re-label of Set A from Jan 8, then final README check.
+M2, M3 (backend) and M4 (React) are done. The analyzer library and CLI exist, and the backend has POST /analyses, which stores its result in PostgreSQL (D-050). GET /analyses, GET /analyses/{id} and GET /groups exist (D-051). The three pages exist in frontend/ (D-052, D-053). The jar serves the pages and the endpoints on port 8080 (D-054). Held-out runs done: A1 on Set B (Run 7) and A2 on Set C (Run 9). Next: blind re-label of Set A.
 
 ## Environment (verified from command output in Tasks 0-3)
 | Item | Status |
@@ -23,8 +23,8 @@ M2, M3 (backend) and M4 (React) are done. The analyzer library and CLI exist, an
 | Virtualization | Hypervisor detected and virtualization-based security running; the firmware flag printed False, which is unreliable |
 
 ## Implemented features
-- analyzer: log cleaning, evidence lines, classification, fingerprint, baselines, evaluation harness (rules frozen at 4e55e4b, the held-out set was run once on 2026-12-21, Run 7 in RESULTS.md, D-062), CLI (the CLI uses A0).
-- backend: Spring Boot 4.1.3 on Java 25, health endpoint, POST /analyses (uses A1, stores the result with Flyway and JdbcClient), GET /analyses, GET /analyses/{id}, GET /groups.
+- analyzer: log cleaning, evidence lines, classification, fingerprint, baselines, evaluation harness (A1 frozen at 4e55e4b and run once on held-out Set B, Run 7, D-062; A2 frozen at 17b9179 and run once on Set C, Run 9, D-063 and D-064), CLI (the CLI uses A0).
+- backend: Spring Boot 4.1.3 on Java 25, health endpoint, POST /analyses (uses A2, stores the result with Flyway and JdbcClient), GET /analyses, GET /analyses/{id}, GET /groups.
 - frontend: submit page (paste a log, choose a file or try a made-up example, see the result and the 10 newest analyses), recurring failures page, analysis detail page.
 - CI: .github/workflows/ci.yml runs all tests, including the SQL tests and the 10 frontend tests, on every push (D-056, D-058).
 

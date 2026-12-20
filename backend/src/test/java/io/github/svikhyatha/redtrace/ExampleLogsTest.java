@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.svikhyatha.redtrace.analyzer.LogCleaner;
-import io.github.svikhyatha.redtrace.analyzer.analysis.AnalyzerV1;
+import io.github.svikhyatha.redtrace.analyzer.analysis.AnalyzerV2;
 import io.github.svikhyatha.redtrace.analyzer.baseline.FailureClass;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -23,13 +23,13 @@ class ExampleLogsTest {
             "DEPENDENCY_RESOLUTION", "INFRA_NETWORK", "CONFIG_WORKFLOW", "UNKNOWN"})
     void exampleGetsTheClassInItsName(FailureClass expected) throws IOException {
         String log = Files.readString(Path.of("..", "frontend", "src", "examples", expected + ".txt"));
-        assertEquals(expected, new AnalyzerV1().analyzeFull(LogCleaner.cleanLines(log)).failureClass());
+        assertEquals(expected, new AnalyzerV2().analyzeFull(LogCleaner.cleanLines(log)).failureClass());
     }
 
     @Test
     void styleExampleShowsTheLineThatNamesTheFile() throws IOException {
         String log = Files.readString(Path.of("..", "frontend", "src", "examples", "STATIC_ANALYSIS.txt"));
-        String first = new AnalyzerV1().analyzeFull(LogCleaner.cleanLines(log)).evidence().get(0);
+        String first = new AnalyzerV2().analyzeFull(LogCleaner.cleanLines(log)).evidence().get(0);
         assertTrue(first.contains("Cart.java:[31,5]"), first);
     }
 }

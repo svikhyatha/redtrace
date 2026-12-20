@@ -1,13 +1,13 @@
 package io.github.svikhyatha.redtrace.analyses;
 
 import io.github.svikhyatha.redtrace.analyzer.LogCleaner;
-import io.github.svikhyatha.redtrace.analyzer.analysis.AnalyzerV1;
+import io.github.svikhyatha.redtrace.analyzer.analysis.AnalyzerV2;
 import org.springframework.stereotype.Service;
 
 /** Runs the analyzer on log text and stores the result. The log itself is not stored. */
 @Service
 public class AnalysisService {
-    private final AnalyzerV1 analyzer = new AnalyzerV1();
+    private final AnalyzerV2 analyzer = new AnalyzerV2();
     private final AnalysisStore store;
 
     public AnalysisService(AnalysisStore store) {

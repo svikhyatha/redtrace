@@ -6,7 +6,7 @@ Redtrace reads the log of a failed GitHub Actions job, shows the lines that expl
 
 ![The recurring failures page, showing a network failure seen twice](docs/images/recurring-failures.png)
 
-**Status:** the app works on a local machine. It was evaluated once on a small held-out set, and the results below are counts from that set, not a claim about CI failures in general.
+**Status:** the app works on a local machine. It was evaluated on two small held-out sets, each run once, and the results below are counts from those sets, not a claim about CI failures in general.
 
 ## What it does
 
@@ -94,20 +94,33 @@ Neither command needs a database. The Java tests that run real SQL are skipped u
 The analyzer is compared with simple baselines, including a keyword list that was frozen before the analyzer rules were written.
 
 - **Set A:** 11 real failed jobs from public repositories, labeled by hand by one person. Used during development.
-- **Set B:** 20 faults injected on purpose into a small repository, giving 30 runs. Half of the faults were used for development. The other half was held out and run once, after the rules were frozen.
+- **Set B:** 20 faults injected on purpose into a small repository, giving 30 runs. Half of the faults were used for development. The other half was held out and run once, after the first rules (A1) were frozen.
+- **Set C:** 10 new faults, mostly network and configuration failures, because A1 was weak there. Held out and run once, after the improved rules (A2) were frozen.
 
-Results are reported as counts, the two sets are never added together, and the limits are written next to the numbers. Both sets are small, and the author labeled the first and created the second, so they cannot show how Redtrace does on CI failures in general. The method is in [docs/EVALUATION.md](docs/EVALUATION.md).
+Results are reported as counts, the sets are never added together, and the limits are written next to the numbers. All sets are small, and the author labeled the first and created the others, so they cannot show how Redtrace does on CI failures in general. The method is in [docs/EVALUATION.md](docs/EVALUATION.md).
 
-**Held-out result** (15 jobs from 10 injected faults, run once with frozen rules on 2026-12-21):
+**First version, A1, on the held-out half of Set B** (15 jobs from 10 faults, 2026-12-21):
 
 | | Right class | Right evidence line |
 |---|---|---|
 | Keyword baseline | 9 of 15 | 0 of 15 |
-| Redtrace | 10 of 15 | 11 of 15 |
+| Redtrace A1 | 10 of 15 | 11 of 15 |
 
-- On the class, Redtrace is ahead by one job only. That is too small to call it better than a keyword list.
+- On the class, A1 is ahead by one job only. That is too small to call it better than a keyword list.
 - On the evidence it is clearly ahead on this set. Part of the reason is that it may show up to 5 lines and the baseline shows 1.
-- It recognized none of the 3 network failures and 1 of the 3 configuration failures. It answered `UNKNOWN` for the others and never gave a wrong class.
+- It recognized none of the 3 network failures and 1 of the 3 configuration failures.
+
+**Improved version, A2, on Set C** (10 jobs from 10 faults, 2026-12-21). This is the version in the app:
+
+| | Right class | Right evidence line |
+|---|---|---|
+| Keyword baseline | 1 of 10 | 2 of 10 |
+| Redtrace A1 | 1 of 10 | 8 of 10 |
+| Redtrace A2 | 5 of 10 | 9 of 10 |
+
+- A2 recognized 3 of the 4 network failures and 1 of the 4 configuration failures.
+- The 4 jobs it gained are the 4 that were expected before the run. The author of the rules also wrote the faults, so this does not show how A2 does on wordings nobody thought of.
+- It gave one wrong class: a failed test whose message contains "503 Service Unavailable" was called a network failure. The other 4 mistakes were `UNKNOWN`.
 
 All numbers, every mistake and the limits are in [docs/RESULTS.md](docs/RESULTS.md).
 

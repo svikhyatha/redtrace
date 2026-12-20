@@ -238,3 +238,46 @@ The network misses were expected: "Could not resolve host" and "Operation timed 
 - The gold phrases of k01 and k20 were edited in commit f783e7f before any scoring, and the first pushes of k02 and k03 went wrong and were repeated (see Run 4).
 - Two held-out rows of the public manifest (k01, k02) were on screen on 2026-12-20, before the freeze. No rule was changed because of them.
 - Any later rule change is a new version and is not a held-out result.
+
+## Run 8: A2 on all of Set B (2026-12-21)
+
+A2 rules: D-064, commit 17b9179. All 30 Set B jobs are development data for A2, and its rules were written from the misses of Run 7. So this is a fit, not a result: class correct 30 of 30, evidence hit 30 of 30, false splits 1 of 10 same-cause pairs (k10, k14: the millisecond count in curl's timeout message), false merges 0 of 425 different-cause pairs. Report outside git in `run8-a2-setb-all.txt`.
+
+On the 11 Set A jobs A2 gives the same class, evidence and fingerprint as A1 (checked by counting differences: 0).
+
+## Run 9: Set C held-out, run once with frozen A2 rules (2026-12-21)
+
+Code: commit 066ab79, rules A2 frozen at 17b9179 (freeze pushed in 77efbcc before any Set C log was downloaded). Data: 10 new injected faults, one job each (D-063): 4 INFRA_NETWORK, 4 CONFIG_WORKFLOW, 1 CODE_REGRESSION, 1 DEPENDENCY_RESOLUTION. Full report kept outside git in `run9-setc-heldout.txt`, sha256 `e76258ad803472a10d64efe74e797d835bacf642e10b7a641c7528254e385a85`. Set C was made mostly from the two classes where A1 was weak, so its counts cannot be compared with Set B and are never added to it.
+
+| System | Class correct | Evidence hit | Both right | Mean excerpt lines |
+|---|---|---|---|---|
+| B0 always UNKNOWN | 0 of 10 | - | - | - |
+| B1 first [ERROR] line | - | 0 of 10 | - | 0.30 |
+| B2 keywords | 1 of 10 | 2 of 10 | 1 | 0.20 |
+| A0 | 1 of 10 | 8 of 10 | 1 | 4.30 |
+| A1 | 1 of 10 | 8 of 10 | 1 | 4.30 |
+| A2 | 5 of 10 | 9 of 10 | 5 | 2.70 |
+
+A2 by class: INFRA_NETWORK 3 of 4, CONFIG_WORKFLOW 1 of 4, CODE_REGRESSION 0 of 1, DEPENDENCY_RESOLUTION 1 of 1. False merges 0 of 45. There are no repeated faults, so nothing is known about false splits here.
+
+### What this shows
+- Class: A2 is right on 4 jobs more than A1 (5 against 1), and lost none that A1 had right.
+- The 4 gained jobs are exactly the 4 that D-064 named before the run as probably covered. No fault was recognized that the author had not expected, so this confirms that the new rules work as designed on new logs. It does not show that they cover wordings nobody thought of.
+- Evidence: A2 gains 1 job on A1 (9 against 8). 3 of the 9 hits have the class UNKNOWN, so the right line was only among the last lines shown. A1 and A0 have 6 such hits of 8.
+
+### Every case A2 got wrong
+| Case | Fault | Class | Evidence |
+|---|---|---|---|
+| k34 | Maven repository host does not resolve | INFRA_NETWORK -> UNKNOWN | miss |
+| k36 | secret is not set | CONFIG_WORKFLOW -> UNKNOWN | hit |
+| k37 | workflow names a missing POM file | CONFIG_WORKFLOW -> UNKNOWN | hit |
+| k38 | workflow calls a missing Maven wrapper | CONFIG_WORKFLOW -> UNKNOWN | hit |
+| k39 | wrong text for HTTP status 504 (test fails) | CODE_REGRESSION -> INFRA_NETWORK | hit |
+
+k39 is the first wrong class other than UNKNOWN on a held-out set. The failed assertion contains "503 Service Unavailable", and INFRA_NETWORK comes before CODE_REGRESSION in the fixed order. A0, A1 and B2 make the same mistake.
+
+### Disclosures
+- The same person wrote the faults and the rules and knew the faults when writing the rules (D-063, D-064). This is weaker than unseen data.
+- The run status and the failed step name of each Set C run were read before the A2 rules were written. No log was downloaded or read until the freeze was pushed.
+- 9 of the 10 faults had been tried on the author's PC before, with only the number of matching lines printed.
+- Set C is now used. Any later rule change needs a new held-out set.
