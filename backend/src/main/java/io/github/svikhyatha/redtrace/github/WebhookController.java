@@ -26,11 +26,13 @@ class WebhookController {
 
     private final GitHubAppProperties props;
     private final JobQueue queue;
+    private final JobWorker worker;
     private final JsonMapper json;
 
-    WebhookController(GitHubAppProperties props, JobQueue queue, JsonMapper json) {
+    WebhookController(GitHubAppProperties props, JobQueue queue, JobWorker worker, JsonMapper json) {
         this.props = props;
         this.queue = queue;
+        this.worker = worker;
         this.json = json;
     }
 
@@ -66,6 +68,7 @@ class WebhookController {
         if (!queue.enqueue(job.get())) {
             return ResponseEntity.ok("ALREADY_QUEUED");
         }
+        worker.wakeUp();
         LOG.info("GitHub job {} of {}: queued", job.get().jobId(), job.get().repo());
         return ResponseEntity.status(202).body("QUEUED");
     }

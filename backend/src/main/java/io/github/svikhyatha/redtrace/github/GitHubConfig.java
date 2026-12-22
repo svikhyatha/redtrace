@@ -22,4 +22,9 @@ class GitHubConfig {
                 .build();
         return new GitHubAppClient(props, http, json, Clock.systemUTC());
     }
+
+    @Bean
+    JobWorker jobWorker(GitHubAppProperties props, JobQueue queue, GitHubJobProcessor processor) {
+        return new JobWorker(props, queue, processor, Clock.systemUTC());
+    }
 }

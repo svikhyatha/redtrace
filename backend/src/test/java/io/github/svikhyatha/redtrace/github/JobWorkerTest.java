@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.svikhyatha.redtrace.analyses.AnalysisService;
 import io.github.svikhyatha.redtrace.analyses.FakeAnalysisStore;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -15,7 +16,8 @@ class JobWorkerTest {
     private final FakeGitHub github = new FakeGitHub();
     private final FakeJobQueue queue = new FakeJobQueue();
     private final GitHubJobProcessor processor = new GitHubJobProcessor(github, new AnalysisService(store), store);
-    private final JobWorker worker = new JobWorker(new GitHubAppProperties("1", "k", "s", null), queue, processor);
+    private final GitHubAppClientTest.MovableClock clock = new GitHubAppClientTest.MovableClock();
+    private final JobWorker worker = new JobWorker(new GitHubAppProperties("1", "k", "s", null), queue, processor, clock);
 
     @Test
     void allDueJobsAreProcessedAndMarkedDone() {
@@ -57,6 +59,37 @@ class JobWorkerTest {
     }
 
     @Test
+    void theDatabaseIsAskedOnlyWhenWokenWhenAJobIsDueOrAfter15Minutes() {
+        Instant start = clock.now;
+        worker.poll();
+        assertEquals(1, queue.claims, "the first poll looks");
+        worker.poll();
+        assertEquals(1, queue.claims, "nothing due, not woken: no query");
+
+        worker.wakeUp();
+        worker.poll();
+        assertEquals(2, queue.claims);
+
+        queue.nextDue = start.plusSeconds(30);
+        worker.wakeUp();
+        worker.poll();
+        clock.now = start.plusSeconds(29);
+        worker.poll();
+        assertEquals(3, queue.claims);
+        clock.now = start.plusSeconds(30);
+        queue.nextDue = null;
+        worker.poll();
+        assertEquals(4, queue.claims, "a retry that is due is looked for");
+
+        clock.now = start.plusSeconds(30).plus(JobWorker.IDLE_CHECK).minusSeconds(1);
+        worker.poll();
+        assertEquals(4, queue.claims);
+        clock.now = clock.now.plusSeconds(1);
+        worker.poll();
+        assertEquals(5, queue.claims, "the 15-minute safety check");
+    }
+
+    @Test
     void waitsDoubleFrom30Seconds() {
         assertEquals(Duration.ofSeconds(30), JobWorker.delay(1));
         assertEquals(Duration.ofSeconds(60), JobWorker.delay(2));
@@ -72,6 +105,6 @@ class JobWorkerTest {
                 throw new AssertionError("must not be called");
             }
         };
-        new JobWorker(new GitHubAppProperties(null, null, null, null), refusing, processor).poll();
+        new JobWorker(new GitHubAppProperties(null, null, null, null), refusing, processor, clock).poll();
     }
 }

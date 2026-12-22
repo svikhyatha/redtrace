@@ -1,6 +1,7 @@
 package io.github.svikhyatha.redtrace.github;
 
 import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -13,6 +14,8 @@ class FakeJobQueue implements JobQueue {
     final Map<Long, Integer> attempts = new LinkedHashMap<>();
     final Map<Long, WorkflowJobEvent> events = new LinkedHashMap<>();
     final List<String> log = new ArrayList<>();
+    Instant nextDue;
+    int claims;
 
     @Override
     public boolean enqueue(WorkflowJobEvent e) {
@@ -27,6 +30,7 @@ class FakeJobQueue implements JobQueue {
 
     @Override
     public Optional<QueuedJob> claim() {
+        claims++;
         return status.entrySet().stream().filter(s -> s.getValue().equals("queued")).findFirst().map(s -> {
             long id = s.getKey();
             status.put(id, "running");
@@ -45,6 +49,11 @@ class FakeJobQueue implements JobQueue {
     public void retryLater(long id, Duration delay, String error) {
         status.put(id, "queued-later");
         log.add("retry " + id + " in " + delay.toSeconds() + "s: " + error);
+    }
+
+    @Override
+    public Optional<Instant> nextDue() {
+        return Optional.ofNullable(nextDue);
     }
 
     @Override

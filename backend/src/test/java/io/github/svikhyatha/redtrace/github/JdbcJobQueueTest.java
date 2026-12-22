@@ -74,6 +74,19 @@ class JdbcJobQueueTest {
     }
 
     @Test
+    void nextDueIsTheEarliestRetryOrReservationEnd() {
+        jdbc.sql("UPDATE github_jobs SET status = 'done' WHERE status IN ('queued', 'running')").update();
+        assertTrue(queue.nextDue().isEmpty());
+        queue.enqueue(job);
+        long id = queue.claim().orElseThrow().id();
+        java.time.Instant reserved = queue.nextDue().orElseThrow();
+        queue.retryLater(id, Duration.ofSeconds(30), "x");
+        assertTrue(queue.nextDue().orElseThrow().isBefore(reserved));
+        queue.done(id);
+        assertTrue(queue.nextDue().isEmpty());
+    }
+
+    @Test
     void aRunningJobWhoseReservationRanOutIsClaimedAgain() {
         queue.enqueue(job);
         queue.claim().orElseThrow();

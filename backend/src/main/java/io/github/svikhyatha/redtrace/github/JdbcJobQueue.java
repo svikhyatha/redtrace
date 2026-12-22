@@ -1,6 +1,8 @@
 package io.github.svikhyatha.redtrace.github;
 
 import java.time.Duration;
+import java.time.Instant;
+import java.time.OffsetDateTime;
 import java.util.Optional;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -71,6 +73,17 @@ class JdbcJobQueue implements JobQueue {
     public void fail(long id, String error) {
         jdbc.sql("UPDATE github_jobs SET status = 'failed', locked_until = NULL, last_error = ?, updated_at = now() "
                 + "WHERE id = ?").params(cut(error), id).update();
+    }
+
+    @Override
+    public Optional<Instant> nextDue() {
+        return jdbc.sql("""
+                        SELECT CASE WHEN status = 'queued' THEN next_attempt_at ELSE locked_until END AS due
+                        FROM github_jobs WHERE status IN ('queued', 'running')
+                        ORDER BY due
+                        LIMIT 1
+                        """)
+                .query((rs, row) -> rs.getObject("due", OffsetDateTime.class).toInstant()).optional();
     }
 
     private static String cut(String error) {

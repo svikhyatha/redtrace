@@ -1,6 +1,7 @@
 package io.github.svikhyatha.redtrace.github;
 
 import java.time.Duration;
+import java.time.Instant;
 import java.util.Optional;
 
 /** The queue of failed jobs between the webhook and the worker. An interface so that unit tests need no database. */
@@ -21,4 +22,7 @@ interface JobQueue {
 
     /** Gives up on the job. */
     void fail(long id, String error);
+
+    /** When the next job becomes due: the earliest retry time, or the end of a running job's reservation. */
+    Optional<Instant> nextDue();
 }

@@ -15,7 +15,8 @@ class WebhookControllerTest {
     private final FakeJobQueue queue = new FakeJobQueue();
 
     private MockMvc mvc(GitHubAppProperties props) {
-        return MockMvcBuilders.standaloneSetup(new WebhookController(props, queue, new JsonMapper())).build();
+        JobWorker worker = new JobWorker(props, queue, null, new GitHubAppClientTest.MovableClock());
+        return MockMvcBuilders.standaloneSetup(new WebhookController(props, queue, worker, new JsonMapper())).build();
     }
 
     private final MockMvc mvc = mvc(new GitHubAppProperties("123", "key", TestFiles.SECRET, null));
