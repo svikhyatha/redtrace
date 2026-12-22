@@ -80,6 +80,10 @@ java -jar backend\target\redtrace-backend-0.0.1-SNAPSHOT.jar
 
 Open http://localhost:8080, click one of the example buttons and then **Analyze**. The examples are made up for trying the app and are not part of the evaluation.
 
+### Or with Docker
+
+Copy `.env.example` to `.env`, set `REDTRACE_DB_PASSWORD`, then `docker compose up --build`. This starts PostgreSQL and Redtrace on http://localhost:8080. `.env` is ignored by git.
+
 ## GitHub App
 
 With the GitHub App installed on a repository, nobody needs to paste a log:
@@ -153,7 +157,7 @@ All numbers, every mistake and the limits are in [docs/RESULTS.md](docs/RESULTS.
 - A log longer than the limit keeps only its end, where the failure usually is.
 - A failure in one CI run counts once only if the run link was given. Logs without a link count every time.
 - Failures are grouped only when their evidence lines match after removing things like timestamps and run ids. The same failure can end up in two groups, for example when a line number changes.
-- Logs are limited to 1,000,000 characters, and lists to 100 rows.
+- Logs are limited to 1,000,000 characters, and lists to 100 rows. `POST /analyses` is limited to 20 a minute per address and 200 a minute in total.
 
 ## License
 

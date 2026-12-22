@@ -1,0 +1,14 @@
+# Only sources go into the image build. Never secrets, data or build output.
+.git
+.github
+.claude
+CLAUDE.md
+docs
+eval
+**/target
+**/node_modules
+frontend/dist
+.env
+.env.*
+*.pem
+*.log

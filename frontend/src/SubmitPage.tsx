@@ -32,6 +32,7 @@ export function SubmitPage() {
     <>
       <h1>Analyze a log</h1>
       <p>Paste the log of one failed GitHub Actions job, or choose a log file.</p>
+      <p className="note">Results are visible to anyone who opens this site. Do not paste logs that contain secrets.</p>
       <form
         onSubmit={(event) => {
           event.preventDefault()

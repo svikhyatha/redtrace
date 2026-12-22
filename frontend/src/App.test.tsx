@@ -141,6 +141,15 @@ test('an error from the backend is shown', async () => {
   expect(alerts[0].textContent).toBe('The backend answered with status 502. Is it running?')
 })
 
+test('a rate-limit refusal says to wait', async () => {
+  open('#/')
+  await userEvent.type(logBox(), 'some log')
+  failWith = 429
+  await userEvent.click(analyzeButton())
+  const alerts = await screen.findAllByRole('alert')
+  expect(alerts[0].textContent).toBe('Too many analyses from here. Wait a minute and try again.')
+})
+
 test('the recent list stops at 10', async () => {
   analyses = Array.from({ length: 12 }, (_, i) => analysis(12 - i))
   open('#/')

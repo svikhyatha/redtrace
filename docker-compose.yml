@@ -1,0 +1,33 @@
+# Redtrace and its PostgreSQL on one machine. Put the passwords in a file named .env next to this file
+# (copy .env.example; .env is never committed), then: docker compose up --build
+services:
+  db:
+    image: postgres:19
+    environment:
+      POSTGRES_USER: redtrace
+      POSTGRES_PASSWORD: ${REDTRACE_DB_PASSWORD:?set REDTRACE_DB_PASSWORD in .env}
+      POSTGRES_DB: redtrace
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "redtrace"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      REDTRACE_DB_URL: jdbc:postgresql://db:5432/redtrace
+      REDTRACE_DB_PASSWORD: ${REDTRACE_DB_PASSWORD}
+      REDTRACE_GITHUB_APP_ID: ${REDTRACE_GITHUB_APP_ID:-}
+      REDTRACE_GITHUB_APP_PRIVATE_KEY: ${REDTRACE_GITHUB_APP_PRIVATE_KEY:-}
+      REDTRACE_GITHUB_WEBHOOK_SECRET: ${REDTRACE_GITHUB_WEBHOOK_SECRET:-}
+    ports:
+      - "8080:8080"
+
+volumes:
+  db-data:

@@ -105,3 +105,8 @@ dd {
   padding: 0.25rem 0.75rem;
   font-size: 0.9rem;
 }
+
+.note {
+  font-size: 0.9em;
+  opacity: 0.75;
+}

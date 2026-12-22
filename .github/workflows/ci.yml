@@ -56,3 +56,33 @@ jobs:
           java -jar backend/target/redtrace-backend-0.0.1-SNAPSHOT.jar &
           curl --silent --show-error --fail --retry 30 --retry-delay 1 --retry-connrefused http://localhost:8080/groups
           curl --silent --show-error --fail http://localhost:8080/ | grep '<title>Redtrace</title>'
+
+  image:
+    # The Docker image, started with its database as docker-compose.yml describes, the way a host would run it.
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build and start the image with PostgreSQL
+        run: |
+          echo "REDTRACE_DB_PASSWORD=$(openssl rand -hex 16)" > .env
+          docker compose up --build --detach --wait db
+          docker compose up --build --detach app
+
+      - name: Check pages, an analysis, the rate limit and the switched-off webhook
+        run: |
+          curl --silent --show-error --fail --retry 60 --retry-delay 2 --retry-all-errors http://localhost:8080/actuator/health
+          curl --silent --show-error --fail http://localhost:8080/ | grep '<title>Redtrace</title>'
+          log='{"log":"##[group]Run x\ncurl: (22) The requested URL returned error: 503\n##[error]Process completed with exit code 22."}'
+          curl --silent --show-error --fail -H 'Content-Type: application/json' -d "$log" http://localhost:8080/analyses | grep '"failureClass":"INFRA_NETWORK"'
+          codes=$(for i in $(seq 1 25); do curl -s -o /dev/null -w '%{http_code} ' -H 'Content-Type: application/json' -d "$log" http://localhost:8080/analyses; done)
+          echo "$codes"
+          echo "$codes" | grep -q 429
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8080/github/webhook -d '{}')" = 404
+          docker compose exec -T app id -u | grep -qx 10001
+
+      - name: Show the app log if something failed
+        if: failure()
+        run: docker compose logs app

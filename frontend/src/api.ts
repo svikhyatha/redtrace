@@ -32,6 +32,9 @@ async function call<T>(path: string, options?: RequestInit): Promise<T> {
   if (response.status === 404) {
     throw new Error('Not found.')
   }
+  if (response.status === 429) {
+    throw new Error('Too many analyses from here. Wait a minute and try again.')
+  }
   if (!response.ok) {
     const hint = response.status >= 500 ? ' Is it running?' : ''
     throw new Error(`The backend answered with status ${response.status}.${hint}`)
