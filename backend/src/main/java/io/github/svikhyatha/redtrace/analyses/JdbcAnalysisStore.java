@@ -38,6 +38,33 @@ public class JdbcAnalysisStore implements AnalysisStore {
     }
 
     @Override
+    public boolean hasGitHubJob(long jobId) {
+        return jdbc.sql("SELECT 1 FROM analyses WHERE github_job_id = ?").param(jobId)
+                .query(Integer.class).optional().isPresent();
+    }
+
+    @Override
+    public Optional<AnalysisResponse> saveGitHubJob(AnalysisResult r, String runUrl, String repo, long jobId) {
+        return jdbc.sql("""
+                        INSERT INTO analyses (failure_class, also_matched, evidence, fingerprint, failing_step, run_url,
+                                              github_repo, github_job_id)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                        ON CONFLICT (github_job_id) DO NOTHING
+                        RETURNING *
+                        """)
+                .param(r.failureClass().name())
+                .param(r.alsoMatched().stream().map(FailureClass::name).toArray(String[]::new))
+                .param(r.evidence().toArray(String[]::new))
+                .param(r.fingerprint().orElse(null))
+                .param(r.failingStep())
+                .param(runUrl)
+                .param(repo)
+                .param(jobId)
+                .query(JdbcAnalysisStore::analysis)
+                .optional();
+    }
+
+    @Override
     public Optional<AnalysisResponse> findById(long id) {
         return jdbc.sql("SELECT * FROM analyses WHERE id = ?").param(id)
                 .query(JdbcAnalysisStore::analysis).optional();

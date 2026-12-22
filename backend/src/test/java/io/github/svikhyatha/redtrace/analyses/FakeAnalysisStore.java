@@ -3,20 +3,38 @@ package io.github.svikhyatha.redtrace.analyses;
 import io.github.svikhyatha.redtrace.analyzer.analysis.AnalysisResult;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /** Keeps analyses in a list. Ids count up from 1 and the time is fixed. Groups are set by the test. */
-class FakeAnalysisStore implements AnalysisStore {
+public class FakeAnalysisStore implements AnalysisStore {
     static final Instant TIME = Instant.parse("2026-12-20T10:00:00Z");
-    final List<AnalysisResponse> saved = new ArrayList<>();
+    public final List<AnalysisResponse> saved = new ArrayList<>();
     List<GroupResponse> groups = List.of();
+    /** GitHub job id to the repository it was stored for. */
+    public final Map<Long, String> gitHubJobs = new HashMap<>();
 
     @Override
     public AnalysisResponse save(AnalysisResult result, String runUrl) {
         AnalysisResponse r = AnalysisResponse.from(saved.size() + 1, TIME, result, runUrl);
         saved.add(r);
         return r;
+    }
+
+    @Override
+    public boolean hasGitHubJob(long jobId) {
+        return gitHubJobs.containsKey(jobId);
+    }
+
+    @Override
+    public Optional<AnalysisResponse> saveGitHubJob(AnalysisResult result, String runUrl, String repo, long jobId) {
+        if (gitHubJobs.containsKey(jobId)) {
+            return Optional.empty();
+        }
+        gitHubJobs.put(jobId, repo);
+        return Optional.of(save(result, runUrl));
     }
 
     @Override

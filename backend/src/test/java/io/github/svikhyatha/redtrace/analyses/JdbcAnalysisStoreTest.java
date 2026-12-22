@@ -109,4 +109,22 @@ class JdbcAnalysisStoreTest {
     private long count(String fingerprint) {
         return store.findGroups().stream().filter(g -> g.fingerprint().equals(fingerprint)).findFirst().orElseThrow().count();
     }
+
+    @Test
+    void aGitHubJobIsStoredOnceAndPastedLogsNeverClash() {
+        long job = Math.abs(UUID.randomUUID().getMostSignificantBits() % 1_000_000_000_000L) + 1;
+        AnalysisResult r = new AnalysisResult(FailureClass.INFRA_NETWORK, List.of(), List.of("x"),
+                Optional.of("gh-" + job), "Run x");
+        assertTrue(!store.hasGitHubJob(job));
+        Optional<AnalysisResponse> first = store.saveGitHubJob(r, RUN, "octo-org/example", job);
+        assertTrue(first.isPresent());
+        assertEquals(RUN, first.get().runUrl());
+        assertTrue(store.hasGitHubJob(job));
+        assertTrue(store.saveGitHubJob(r, RUN, "octo-org/example", job).isEmpty());
+        assertTrue(store.saveGitHubJob(r, RUN, "octo-org/example", job + 1).isPresent());
+        // Pasted logs have no job id, and any number of them can be stored.
+        save("p-" + job, "y");
+        save("p-" + job, "y");
+        assertEquals(2, store.findRecent().stream().filter(a -> ("p-" + job).equals(a.fingerprint())).count());
+    }
 }

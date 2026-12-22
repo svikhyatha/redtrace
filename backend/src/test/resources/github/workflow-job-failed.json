@@ -1,0 +1,26 @@
+{
+  "action": "completed",
+  "workflow_job": {
+    "id": 9001,
+    "run_id": 5005,
+    "run_attempt": 1,
+    "head_sha": "0123456789abcdef0123456789abcdef01234567",
+    "html_url": "https://github.com/octo-org/example/actions/runs/5005/job/9001",
+    "status": "completed",
+    "conclusion": "failure",
+    "name": "build",
+    "steps": [
+      {"name": "Set up job", "status": "completed", "conclusion": "success", "number": 1},
+      {"name": "Run mvn -B verify", "status": "completed", "conclusion": "failure", "number": 2}
+    ]
+  },
+  "repository": {
+    "id": 42,
+    "name": "example",
+    "full_name": "octo-org/example",
+    "private": false,
+    "owner": {"login": "octo-org", "id": 1}
+  },
+  "sender": {"login": "octocat", "id": 2},
+  "installation": {"id": 77, "node_id": "MDIzOkludGVncmF0aW9uSW5zdGFsbGF0aW9uNzc="}
+}

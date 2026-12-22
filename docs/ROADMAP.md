@@ -1,6 +1,6 @@
 # Redtrace Roadmap
 
-Status: scope reset recorded in D-046 (2026-12-17). MVP target date: 2027-01-15.
+Status: MVP done (D-046 scope, held-out runs 7 and 9 done). Scope reopened by D-068 on 2026-12-22: sections 7 and 8.
 This file is the plan. If code and this file disagree, fix one of them in the same commit.
 No accuracy figure exists yet. None may be claimed until section 4 has produced it.
 
@@ -23,7 +23,8 @@ The other classes in D-016 and D-043 stay documented and are not evaluated.
 FLAKY_TEST is not a log label. One log cannot show flakiness. It would be a history check (same commit or same test, both pass and fail) and it is the first thing cut if time runs short.
 
 ### Out of scope
-GitHub App, webhooks, OAuth, multi-user, queues, LLM diagnosis, commit-suspect ranking, cloud deployment, more harvesting, harvester changes (bug fixes only).
+OAuth, multi-user, LLM diagnosis, commit-suspect ranking, more harvesting, harvester changes (bug fixes only).
+GitHub App, webhooks, queue and deployment were out of scope for the MVP and are now in section 7 (D-068).
 
 ## 2. Ground truth: what exists today
 
@@ -114,4 +115,38 @@ Never cut the evaluation. The evaluation makes the project defensible and the UI
 - Docs in the repo are the source of truth.
 - No accuracy or uniqueness claim without measurement.
 - No new features or infrastructure beyond this file without a new decision entry.
-- No token is created, requested or used without a separate explicit approval.
+- No personal access token is created, requested or used. The GitHub App key and webhook secret follow D-068: environment variables only, never in the repository, logs or chat.
+
+## 7. After the MVP: build now (D-068)
+
+Order is fixed. Each phase ends with tests, a real run, and README, DECISIONS and this file updated. After phase 3, stop building features.
+The analyzer is A2 and does not change. The evaluation does not change.
+
+### Phase 1: GitHub App (synchronous)
+0. D-068 and this section.
+1. POST /github/webhook: verify X-Hub-Signature-256 (HMAC-SHA256 of the raw body, constant-time compare), body size limit, only failed workflow_job events. Off when the App is not configured.
+2. Read the payload: installation, repository, job id, run id, attempt, commit SHA, run link.
+3. Migration V3: github_job_id (unique) and github_repo. The same job is stored once.
+4. App login: RS256 JWT with the App key, exchanged for an installation token, cached until shortly before it expires.
+5. Download the job log with that token, cut to the existing 1,000,000-character limit, keeping the end.
+6. Analyze with A2 through AnalysisService and store it.
+7. Post a check run: class as title, evidence lines as summary, conclusion neutral.
+8. Real run on svikhyatha/redtrace-setb through a smee.io proxy: a re-run failed job gets a check run, a redelivered webhook adds no row.
+9. README, DECISIONS, this file.
+Known limit: the work runs inside the webhook request and GitHub waits 10 seconds. Phase 2 fixes it.
+
+### Phase 2: job queue
+Webhook stores a job row and answers at once. A worker takes jobs with FOR UPDATE SKIP LOCKED (D-003), retries with backoff, and gives up after a fixed number of tries. Idempotent: one job id is processed once.
+
+### Phase 3: deployment
+Dockerfile and docker-compose (app and PostgreSQL). A free host with HTTPS, rate limiting on the public endpoints, CI that deploys on push to main. Result: a live link.
+Docker is not installed on the development laptop: images are built in CI.
+
+## 8. Future scope (not built)
+
+Written into the README after phase 3.
+1. Flaky-test detection from run history: the same test fails and then passes on the same commit SHA. Measured with precision and recall against hand-checked cases.
+2. GitHub OAuth login, a dashboard per repository and failure trends over time.
+3. A3 rules for the configuration failures A2 still misses and for Java-version failures, tested on a new held-out set (A2 already added the network, DNS and timeout rules, D-064).
+4. Optional LLM fallback only for UNKNOWN results, scored on the existing evaluation against rules only.
+5. Gradle support: a second failing-step and evidence parser for Gradle output, with its own labeled cases.
