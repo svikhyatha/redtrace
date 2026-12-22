@@ -2,11 +2,11 @@
 
 [![CI](https://github.com/svikhyatha/redtrace/actions/workflows/ci.yml/badge.svg)](https://github.com/svikhyatha/redtrace/actions/workflows/ci.yml)
 
-Redtrace reads the log of a failed GitHub Actions job, shows the lines that explain the failure, names the kind of failure, and groups failures that keep coming back. It is built for Java and Maven logs first.
+Redtrace reads the log of a failed GitHub Actions job, shows the lines that explain the failure, names the kind of failure, and groups failures that keep coming back. It is built for Java and Maven logs first. You can paste a log, or install it as a GitHub App: then every failed job is analyzed on its own and the result appears on the commit as a check.
 
 ![The recurring failures page, showing a network failure seen twice](docs/images/recurring-failures.png)
 
-**Status:** the app works on a local machine. It was evaluated on two small held-out sets, each run once, and the results below are counts from those sets, not a claim about CI failures in general.
+**Status:** the app works on a local machine, and the GitHub App was tested on a real repository through a webhook relay. It is not deployed yet. It was evaluated on two small held-out sets, each run once, and the results below are counts from those sets, not a claim about CI failures in general.
 
 ## What it does
 
@@ -45,6 +45,7 @@ There is no machine learning and no LLM. Every answer comes from a rule you can 
 | `GET /analyses` | the newest 100 analyses |
 | `GET /analyses/{id}` | one analysis |
 | `GET /groups` | analyses grouped by fingerprint, largest group first |
+| `POST /github/webhook` | GitHub App webhooks (see below); off unless the App is configured |
 
 The reasons behind the design are in [docs/DECISIONS.md](docs/DECISIONS.md).
 
@@ -78,6 +79,26 @@ java -jar backend\target\redtrace-backend-0.0.1-SNAPSHOT.jar
 ```
 
 Open http://localhost:8080, click one of the example buttons and then **Analyze**. The examples are made up for trying the app and are not part of the evaluation.
+
+## GitHub App
+
+With the GitHub App installed on a repository, nobody needs to paste a log:
+
+1. A job fails. GitHub sends a `workflow_job` webhook to `POST /github/webhook`.
+2. Redtrace checks the `X-Hub-Signature-256` header (HMAC-SHA256 of the raw body with the webhook secret) and refuses anything unsigned, wrongly signed or larger than 1 MB. Only jobs that completed with `failure` are handled; every other event is answered and ignored.
+3. It signs a short JWT with the App's private key, exchanges it for an installation token (kept in memory, at most one hour), and downloads that job's log. The token is not sent to the download link GitHub redirects to.
+4. It analyzes the log with the same rules as the paste page and stores the result with the repository and job id. A job is stored once: a repeated delivery is answered `ALREADY_STORED` without downloading anything.
+5. It adds a check run called **Redtrace** to the commit, with the failure class as title and the evidence lines in the summary. Its conclusion is always `neutral`, so Redtrace never adds a second red mark.
+
+The App needs three repository permissions: Actions read, Checks read and write, Metadata read. It subscribes to the **Workflow job** event. Its settings come only from environment variables; without them the endpoint answers 404 and the rest of the app works as before:
+
+| Variable | Content |
+|---|---|
+| `REDTRACE_GITHUB_APP_ID` | the App ID |
+| `REDTRACE_GITHUB_APP_PRIVATE_KEY` | the private key in PEM form; line breaks may be written as `\n` |
+| `REDTRACE_GITHUB_WEBHOOK_SECRET` | the webhook secret |
+
+On a local machine GitHub cannot reach `localhost`, so a relay forwards the webhooks: `npx smee-client --url <your smee.io channel> --target http://localhost:8080/github/webhook`, with the channel as the App's webhook URL.
 
 ## Tests
 
@@ -127,6 +148,8 @@ All numbers, every mistake and the limits are in [docs/RESULTS.md](docs/RESULTS.
 ## Known limits
 
 - It runs locally, for one user, without a login.
+- The GitHub App does its work inside the webhook request, and GitHub waits only 10 seconds. A slow log download can time out and is then not retried. A job queue is the next step.
+- A log longer than the limit keeps only its end, where the failure usually is.
 - A failure in one CI run counts once only if the run link was given. Logs without a link count every time.
 - Failures are grouped only when their evidence lines match after removing things like timestamps and run ids. The same failure can end up in two groups, for example when a line number changes.
 - Logs are limited to 1,000,000 characters, and lists to 100 rows.

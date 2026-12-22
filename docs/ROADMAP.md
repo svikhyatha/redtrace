@@ -122,7 +122,7 @@ Never cut the evaluation. The evaluation makes the project defensible and the UI
 Order is fixed. Each phase ends with tests, a real run, and README, DECISIONS and this file updated. After phase 3, stop building features.
 The analyzer is A2 and does not change. The evaluation does not change.
 
-### Phase 1: GitHub App (synchronous)
+### Phase 1: GitHub App (synchronous). Done 2026-12-23 (D-069)
 0. D-068 and this section.
 1. POST /github/webhook: verify X-Hub-Signature-256 (HMAC-SHA256 of the raw body, constant-time compare), body size limit, only failed workflow_job events. Off when the App is not configured.
 2. Read the payload: installation, repository, job id, run id, attempt, commit SHA, run link.
