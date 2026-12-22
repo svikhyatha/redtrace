@@ -10,6 +10,7 @@ class FakeGitHub implements GitHubApi {
     String checkTitle;
     String checkSummary;
     RuntimeException failOnLog;
+    RuntimeException failOnCheck;
 
     @Override
     public String installationToken(long installationId) {
@@ -29,6 +30,9 @@ class FakeGitHub implements GitHubApi {
     @Override
     public void createCheckRun(String repo, String headSha, String title, String summary, String token) {
         calls.add("check " + repo + " " + headSha + " " + token);
+        if (failOnCheck != null) {
+            throw failOnCheck;
+        }
         checkTitle = title;
         checkSummary = summary;
     }

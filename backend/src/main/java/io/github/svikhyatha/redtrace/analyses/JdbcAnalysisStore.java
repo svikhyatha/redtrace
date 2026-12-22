@@ -38,9 +38,9 @@ public class JdbcAnalysisStore implements AnalysisStore {
     }
 
     @Override
-    public boolean hasGitHubJob(long jobId) {
-        return jdbc.sql("SELECT 1 FROM analyses WHERE github_job_id = ?").param(jobId)
-                .query(Integer.class).optional().isPresent();
+    public Optional<AnalysisResponse> findGitHubJob(long jobId) {
+        return jdbc.sql("SELECT * FROM analyses WHERE github_job_id = ?").param(jobId)
+                .query(JdbcAnalysisStore::analysis).optional();
     }
 
     @Override

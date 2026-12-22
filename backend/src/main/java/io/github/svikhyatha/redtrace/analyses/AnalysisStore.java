@@ -12,8 +12,8 @@ public interface AnalysisStore {
     /** Stores the result and returns it with its new id and creation time. runUrl may be null. */
     AnalysisResponse save(AnalysisResult result, String runUrl);
 
-    /** True if the analysis of this GitHub Actions job is already stored. */
-    boolean hasGitHubJob(long jobId);
+    /** The stored analysis of this GitHub Actions job, if there is one. */
+    Optional<AnalysisResponse> findGitHubJob(long jobId);
 
     /** Stores the analysis of a GitHub Actions job. Empty if that job is already stored: one job is stored once. */
     Optional<AnalysisResponse> saveGitHubJob(AnalysisResult result, String runUrl, String repo, long jobId);

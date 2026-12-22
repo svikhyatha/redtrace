@@ -4,8 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
-import io.github.svikhyatha.redtrace.analyses.AnalysisService;
-import io.github.svikhyatha.redtrace.analyses.FakeAnalysisStore;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -14,12 +12,10 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import tools.jackson.databind.json.JsonMapper;
 
 class WebhookControllerTest {
-    private final FakeAnalysisStore store = new FakeAnalysisStore();
-    private final FakeGitHub github = new FakeGitHub();
+    private final FakeJobQueue queue = new FakeJobQueue();
 
     private MockMvc mvc(GitHubAppProperties props) {
-        GitHubWebhookService service = new GitHubWebhookService(github, new AnalysisService(store), store);
-        return MockMvcBuilders.standaloneSetup(new WebhookController(props, service, new JsonMapper())).build();
+        return MockMvcBuilders.standaloneSetup(new WebhookController(props, queue, new JsonMapper())).build();
     }
 
     private final MockMvc mvc = mvc(new GitHubAppProperties("123", "key", TestFiles.SECRET, null));
@@ -40,14 +36,16 @@ class WebhookControllerTest {
     }
 
     @Test
-    void aSignedFailedJobIsAnalyzedOnce() throws Exception {
+    void aSignedFailedJobIsQueuedOnce() throws Exception {
         String body = TestFiles.failedJobEvent();
         MvcResult first = send(mvc, "workflow_job", body, TestFiles.sign(TestFiles.SECRET, body));
-        assertEquals(200, first.getResponse().getStatus());
-        assertEquals("ANALYZED", first.getResponse().getContentAsString());
+        assertEquals(202, first.getResponse().getStatus());
+        assertEquals("QUEUED", first.getResponse().getContentAsString());
         MvcResult again = send(mvc, "workflow_job", body, TestFiles.sign(TestFiles.SECRET, body));
-        assertEquals("ALREADY_STORED", again.getResponse().getContentAsString());
-        assertEquals(1, store.saved.size());
+        assertEquals(200, again.getResponse().getStatus());
+        assertEquals("ALREADY_QUEUED", again.getResponse().getContentAsString());
+        assertEquals(1, queue.events.size());
+        assertEquals(GitHubJobProcessorTest.JOB, queue.events.get(9001L));
     }
 
     @Test
@@ -56,8 +54,7 @@ class WebhookControllerTest {
         assertEquals(401, status("workflow_job", body, null));
         assertEquals(401, status("workflow_job", body, TestFiles.sign("wrong secret", body)));
         assertEquals(401, status("workflow_job", body + " ", TestFiles.sign(TestFiles.SECRET, body)));
-        assertTrue(github.calls.isEmpty());
-        assertTrue(store.saved.isEmpty());
+        assertTrue(queue.events.isEmpty());
     }
 
     @Test
@@ -66,7 +63,7 @@ class WebhookControllerTest {
         assertEquals(204, status("ping", ping, TestFiles.sign(TestFiles.SECRET, ping)));
         String ok = TestFiles.failedJobEvent().replace("\"conclusion\": \"failure\"", "\"conclusion\": \"success\"");
         assertEquals(204, status("workflow_job", ok, TestFiles.sign(TestFiles.SECRET, ok)));
-        assertTrue(github.calls.isEmpty());
+        assertTrue(queue.events.isEmpty());
     }
 
     @Test
@@ -81,14 +78,6 @@ class WebhookControllerTest {
     void aTooLargeBodyGives413() throws Exception {
         String big = "{\"x\":\"" + "a".repeat(WebhookController.MAX_BODY) + "\"}";
         assertEquals(413, status("workflow_job", big, TestFiles.sign(TestFiles.SECRET, big)));
-    }
-
-    @Test
-    void aGitHubFailureGives502AndStoresNothing() throws Exception {
-        github.failOnLog = new GitHubException("job log: GitHub answered 404");
-        String body = TestFiles.failedJobEvent();
-        assertEquals(502, status("workflow_job", body, TestFiles.sign(TestFiles.SECRET, body)));
-        assertTrue(store.saved.isEmpty());
     }
 
     @Test

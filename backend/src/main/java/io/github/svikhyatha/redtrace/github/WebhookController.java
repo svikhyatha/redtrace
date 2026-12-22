@@ -15,7 +15,8 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Receives GitHub App webhooks. Order: switched off unless configured (404), size limit (413), signature (401),
- * then only failed workflow_job events do work (200); any other event gets 204.
+ * then a failed workflow_job is put in the queue (202, or 200 if it is there already); any other event gets 204.
+ * The answer comes at once: the work is done later by JobWorker, because GitHub waits only 10 seconds.
  */
 @RestController
 class WebhookController {
@@ -24,12 +25,12 @@ class WebhookController {
     private static final Logger LOG = LoggerFactory.getLogger(WebhookController.class);
 
     private final GitHubAppProperties props;
-    private final GitHubWebhookService service;
+    private final JobQueue queue;
     private final JsonMapper json;
 
-    WebhookController(GitHubAppProperties props, GitHubWebhookService service, JsonMapper json) {
+    WebhookController(GitHubAppProperties props, JobQueue queue, JsonMapper json) {
         this.props = props;
-        this.service = service;
+        this.queue = queue;
         this.json = json;
     }
 
@@ -62,13 +63,10 @@ class WebhookController {
         if (job.isEmpty()) {
             return ResponseEntity.noContent().build();
         }
-        try {
-            GitHubWebhookService.Outcome outcome = service.handle(job.get());
-            LOG.info("GitHub job {} of {}: {}", job.get().jobId(), job.get().repo(), outcome);
-            return ResponseEntity.ok(outcome.name());
-        } catch (GitHubException e) {
-            LOG.warn("GitHub job {} of {}: {}", job.get().jobId(), job.get().repo(), e.getMessage());
-            return ResponseEntity.status(502).build();
+        if (!queue.enqueue(job.get())) {
+            return ResponseEntity.ok("ALREADY_QUEUED");
         }
+        LOG.info("GitHub job {} of {}: queued", job.get().jobId(), job.get().repo());
+        return ResponseEntity.status(202).body("QUEUED");
     }
 }

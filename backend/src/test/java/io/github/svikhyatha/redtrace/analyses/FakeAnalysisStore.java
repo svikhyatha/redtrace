@@ -15,6 +15,7 @@ public class FakeAnalysisStore implements AnalysisStore {
     List<GroupResponse> groups = List.of();
     /** GitHub job id to the repository it was stored for. */
     public final Map<Long, String> gitHubJobs = new HashMap<>();
+    private final Map<Long, AnalysisResponse> byJob = new HashMap<>();
 
     @Override
     public AnalysisResponse save(AnalysisResult result, String runUrl) {
@@ -24,8 +25,8 @@ public class FakeAnalysisStore implements AnalysisStore {
     }
 
     @Override
-    public boolean hasGitHubJob(long jobId) {
-        return gitHubJobs.containsKey(jobId);
+    public Optional<AnalysisResponse> findGitHubJob(long jobId) {
+        return Optional.ofNullable(byJob.get(jobId));
     }
 
     @Override
@@ -34,7 +35,9 @@ public class FakeAnalysisStore implements AnalysisStore {
             return Optional.empty();
         }
         gitHubJobs.put(jobId, repo);
-        return Optional.of(save(result, runUrl));
+        AnalysisResponse r = save(result, runUrl);
+        byJob.put(jobId, r);
+        return Optional.of(r);
     }
 
     @Override

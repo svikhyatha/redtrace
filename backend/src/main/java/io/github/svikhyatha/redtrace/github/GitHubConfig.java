@@ -6,10 +6,12 @@ import java.time.Duration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.scheduling.annotation.EnableScheduling;
 import tools.jackson.databind.json.JsonMapper;
 
 @Configuration
 @EnableConfigurationProperties(GitHubAppProperties.class)
+@EnableScheduling
 class GitHubConfig {
     @Bean
     GitHubApi gitHubApi(GitHubAppProperties props, JsonMapper json) {

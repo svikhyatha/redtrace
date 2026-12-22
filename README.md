@@ -86,9 +86,10 @@ With the GitHub App installed on a repository, nobody needs to paste a log:
 
 1. A job fails. GitHub sends a `workflow_job` webhook to `POST /github/webhook`.
 2. Redtrace checks the `X-Hub-Signature-256` header (HMAC-SHA256 of the raw body with the webhook secret) and refuses anything unsigned, wrongly signed or larger than 1 MB. Only jobs that completed with `failure` are handled; every other event is answered and ignored.
-3. It signs a short JWT with the App's private key, exchanges it for an installation token (kept in memory, at most one hour), and downloads that job's log. The token is not sent to the download link GitHub redirects to.
-4. It analyzes the log with the same rules as the paste page and stores the result with the repository and job id. A job is stored once: a repeated delivery is answered `ALREADY_STORED` without downloading anything.
-5. It adds a check run called **Redtrace** to the commit, with the failure class as title and the evidence lines in the summary. Its conclusion is always `neutral`, so Redtrace never adds a second red mark.
+3. The job goes into a queue, a PostgreSQL table, and the webhook is answered at once (`202 QUEUED`, or `200 ALREADY_QUEUED` for a job that is there already). A worker takes due jobs with `FOR UPDATE SKIP LOCKED`, so several copies of the app never take the same job. A failed try is repeated after 30 seconds, then 1, 2 and 4 minutes; after 5 tries the job is marked failed.
+4. The worker signs a short JWT with the App's private key, exchanges it for an installation token (kept in memory, at most one hour), and downloads that job's log. The token is not sent to the download link GitHub redirects to.
+5. It analyzes the log with the same rules as the paste page and stores the result with the repository and job id. A job is stored once; a retry reuses the stored analysis instead of downloading the log again.
+6. It adds a check run called **Redtrace** to the commit, with the failure class as title and the evidence lines in the summary. Its conclusion is always `neutral`, so Redtrace never adds a second red mark.
 
 The App needs three repository permissions: Actions read, Checks read and write, Metadata read. It subscribes to the **Workflow job** event. Its settings come only from environment variables; without them the endpoint answers 404 and the rest of the app works as before:
 
@@ -148,7 +149,7 @@ All numbers, every mistake and the limits are in [docs/RESULTS.md](docs/RESULTS.
 ## Known limits
 
 - It runs locally, for one user, without a login.
-- The GitHub App does its work inside the webhook request, and GitHub waits only 10 seconds. A slow log download can time out and is then not retried. A job queue is the next step.
+- If a try stops after the check run was posted but before the job was marked done, the retry posts a second check run.
 - A log longer than the limit keeps only its end, where the failure usually is.
 - A failure in one CI run counts once only if the run link was given. Logs without a link count every time.
 - Failures are grouped only when their evidence lines match after removing things like timestamps and run ids. The same failure can end up in two groups, for example when a line number changes.

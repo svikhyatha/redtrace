@@ -115,11 +115,11 @@ class JdbcAnalysisStoreTest {
         long job = Math.abs(UUID.randomUUID().getMostSignificantBits() % 1_000_000_000_000L) + 1;
         AnalysisResult r = new AnalysisResult(FailureClass.INFRA_NETWORK, List.of(), List.of("x"),
                 Optional.of("gh-" + job), "Run x");
-        assertTrue(!store.hasGitHubJob(job));
+        assertTrue(store.findGitHubJob(job).isEmpty());
         Optional<AnalysisResponse> first = store.saveGitHubJob(r, RUN, "octo-org/example", job);
         assertTrue(first.isPresent());
         assertEquals(RUN, first.get().runUrl());
-        assertTrue(store.hasGitHubJob(job));
+        assertEquals(first.get(), store.findGitHubJob(job).orElseThrow());
         assertTrue(store.saveGitHubJob(r, RUN, "octo-org/example", job).isEmpty());
         assertTrue(store.saveGitHubJob(r, RUN, "octo-org/example", job + 1).isPresent());
         // Pasted logs have no job id, and any number of them can be stored.

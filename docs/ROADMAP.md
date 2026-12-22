@@ -135,7 +135,7 @@ The analyzer is A2 and does not change. The evaluation does not change.
 9. README, DECISIONS, this file.
 Known limit: the work runs inside the webhook request and GitHub waits 10 seconds. Phase 2 fixes it.
 
-### Phase 2: job queue
+### Phase 2: job queue. Done 2026-12-23 (D-070)
 Webhook stores a job row and answers at once. A worker takes jobs with FOR UPDATE SKIP LOCKED (D-003), retries with backoff, and gives up after a fixed number of tries. Idempotent: one job id is processed once.
 
 ### Phase 3: deployment
