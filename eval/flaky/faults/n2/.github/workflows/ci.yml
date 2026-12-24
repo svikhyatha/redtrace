@@ -1,0 +1,28 @@
+name: ci
+
+on:
+  push:
+    branches: [main, 'case/**']
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Print run info
+        run: echo "redtrace-setb case=${{ github.ref_name }}"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Check config
+        run: |
+          if [ "$GITHUB_RUN_ATTEMPT" = "1" ]; then
+            echo "Error: config file missing: config/app.properties"
+            exit 1
+          fi
+          echo "config ok"
+      - name: Fetch reference data
+        run: bash scripts/fetch.sh
+      - name: Build and test
+        run: mvn -B verify

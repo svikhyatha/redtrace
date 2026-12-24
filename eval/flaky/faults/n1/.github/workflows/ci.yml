@@ -1,0 +1,28 @@
+name: ci
+
+on:
+  push:
+    branches: [main, 'case/**']
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Print run info
+        run: echo "redtrace-setb case=${{ github.ref_name }}"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Fetch data
+        run: |
+          if [ "$GITHUB_RUN_ATTEMPT" = "1" ]; then
+            echo "curl: (7) Failed to connect to data.example.invalid port 443: Connection refused"
+            exit 7
+          fi
+          echo "data fetched"
+      - name: Fetch reference data
+        run: bash scripts/fetch.sh
+      - name: Build and test
+        run: mvn -B verify
