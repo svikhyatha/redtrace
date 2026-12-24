@@ -1,0 +1,19 @@
+case_id,group,branch,planned_attempts,behavior,expected_flaky,expected_n,expected_consistent,note
+e1,easy,case/flaky-e1,2,FlakyRetryTest.passesOnSecondAttempt fails on attempt 1 and passes on attempt 2,FlakyRetryTest.passesOnSecondAttempt,1,,same test as e3
+e2,easy,case/flaky-e2,2,FlakyCacheTest.warmsUpOnRetry fails on attempt 1 and passes on attempt 2,FlakyCacheTest.warmsUpOnRetry,1,,
+e3,easy,case/flaky-e3,2,FlakyRetryTest.passesOnSecondAttempt fails on attempt 1 and passes on attempt 2,FlakyRetryTest.passesOnSecondAttempt,1,,after e1 and e3 the page must show N=2 for this test
+c1,easy,case/flaky-c1,3,CalculatorTest.addsPositiveNumbers fails on every attempt (Set B dev fault code-assert),,0,CalculatorTest.addsPositiveNumbers,assertion failure
+c2,easy,case/flaky-c2,3,InventoryLimitTest.rejectsNegativeStock fails on every attempt,,0,InventoryLimitTest.rejectsNegativeStock,assertion failure
+c3,easy,case/flaky-c3,3,ParserErrorTest.parsesBlankInput throws NumberFormatException on every attempt,,0,ParserErrorTest.parsesBlankInput,test error not assertion failure
+n1,easy,case/flaky-n1,2,"step Fetch data prints a curl connect error and exits 7 on attempt 1, passes on attempt 2; all tests pass",,0,,non-test failure: must not be flagged
+n2,easy,case/flaky-n2,2,"step Check config prints Error: config file missing and exits 1 on attempt 1, passes on attempt 2; all tests pass",,0,,non-test failure: must not be flagged
+h1a,hard,case/flaky-h1a,1-3,RandomTest.coinFlip fails with chance 0.5 on each attempt (Math.random() < 0.5),RandomTest.coinFlip,see rule R,,flaky by design; run 1 of 5; see rule R
+h1b,hard,case/flaky-h1b,1-3,RandomTest.coinFlip fails with chance 0.5 on each attempt (Math.random() < 0.5),RandomTest.coinFlip,see rule R,,flaky by design; run 2 of 5; see rule R
+h1c,hard,case/flaky-h1c,1-3,RandomTest.coinFlip fails with chance 0.5 on each attempt (Math.random() < 0.5),RandomTest.coinFlip,see rule R,,flaky by design; run 3 of 5; see rule R
+h1d,hard,case/flaky-h1d,1-3,RandomTest.coinFlip fails with chance 0.5 on each attempt (Math.random() < 0.5),RandomTest.coinFlip,see rule R,,flaky by design; run 4 of 5; see rule R
+h1e,hard,case/flaky-h1e,1-3,RandomTest.coinFlip fails with chance 0.5 on each attempt (Math.random() < 0.5),RandomTest.coinFlip,see rule R,,flaky by design; run 5 of 5; see rule R
+h2,hard,case/flaky-h2,3,MixedTest.flakyOnFirstAttempt fails on attempt 1 only; MixedTest.alwaysFails fails on every attempt; the job never passes,MixedTest.flakyOnFirstAttempt,1,MixedTest.alwaysFails,expected miss: the job never passes so the rule cannot see the flaky test; counted as a recall miss
+h3,hard,case/flaky-h3,3,SequenceTest.failsOnAttemptOne fails on attempt 1; SequenceTest.failsOnAttemptTwo fails on attempt 2; attempt 3 passes,SequenceTest.failsOnAttemptOne;SequenceTest.failsOnAttemptTwo,1;1,,two different tests fail in two attempts of one run
+h4,hard,case/fixed-h4,1+1,"FixedLaterTest.roundsHalfUp fails in commit 1 (run 1); commit 2 fixes the code and passes (run 2); no re-run",,0,,fixed by a new commit: not a flaky test; branch name keeps it out of the re-run helper
+h5,hard,case/flaky-h5,2,"ParamTest.parsesNumbers (parameterized, third invocation) and NestedTest$WhenEmpty.returnsZero (nested class) fail on attempt 1 and pass on attempt 2",ParamTest.parsesNumbers[3];NestedTest$WhenEmpty.returnsZero,1;1,,name format: parameterized and nested
+h6,hard,case/flaky-h6,2,TimeoutTest.respondsInTime sleeps 3 s under @Timeout(1) on attempt 1 and returns at once on attempt 2,TimeoutTest.respondsInTime,1,,timeout inside a test counts as a test failure
