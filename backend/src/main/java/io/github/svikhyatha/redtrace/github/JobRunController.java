@@ -19,7 +19,7 @@ class JobRunController {
 
     @GetMapping("/job-runs")
     ResponseEntity<List<JobRun>> recent(@RequestParam(required = false) String repo) {
-        if (repo != null && !REPO.matcher(repo).matches()) {
+        if (repo != null && (!REPO.matcher(repo).matches() || repo.contains(".."))) {
             return ResponseEntity.badRequest().build();
         }
         return ResponseEntity.ok(runs.recent(repo));

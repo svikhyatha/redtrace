@@ -27,5 +27,6 @@ class JobRunControllerTest {
     @Test
     void aBadRepositoryGives400() throws Exception {
         assertEquals(400, mvc.perform(get("/job-runs").param("repo", "a/b?c")).andReturn().getResponse().getStatus());
+        assertEquals(400, mvc.perform(get("/job-runs").param("repo", "../x")).andReturn().getResponse().getStatus());
     }
 }
