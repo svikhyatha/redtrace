@@ -14,8 +14,10 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Receives GitHub App webhooks. Order: switched off unless configured (404), size limit (413), signature (401),
- * then a failed workflow_job is put in the queue (202, or 200 if it is there already); any other event gets 204.
+ * Receives GitHub App webhooks. Order: switched off unless configured (404), size limit (413), signature (401).
+ * Then every workflow_job that passed or failed is recorded in job_runs (D-074): a passed job gets 200 RECORDED (or
+ * ALREADY_RECORDED), a failed job is also put in the queue (202, or 200 if it is there already). Any other event
+ * gets 204.
  * The answer comes at once: the work is done later by JobWorker, because GitHub waits only 10 seconds.
  */
 @RestController
@@ -26,12 +28,15 @@ class WebhookController {
 
     private final GitHubAppProperties props;
     private final JobQueue queue;
+    private final JobRunStore runs;
     private final JobWorker worker;
     private final JsonMapper json;
 
-    WebhookController(GitHubAppProperties props, JobQueue queue, JobWorker worker, JsonMapper json) {
+    WebhookController(GitHubAppProperties props, JobQueue queue, JobRunStore runs, JobWorker worker,
+                      JsonMapper json) {
         this.props = props;
         this.queue = queue;
+        this.runs = runs;
         this.worker = worker;
         this.json = json;
     }
@@ -56,20 +61,25 @@ class WebhookController {
         if (!"workflow_job".equals(event)) {
             return ResponseEntity.noContent().build();
         }
-        Optional<WorkflowJobEvent> job;
+        Optional<FinishedJob> finished;
         try {
-            job = WorkflowJobEvent.failedJob(json.readTree(body));
+            finished = FinishedJob.from(json.readTree(body));
         } catch (JacksonException | IllegalArgumentException e) {
             return ResponseEntity.badRequest().build();
         }
-        if (job.isEmpty()) {
+        if (finished.isEmpty()) {
             return ResponseEntity.noContent().build();
         }
-        if (!queue.enqueue(job.get())) {
+        FinishedJob job = finished.get();
+        boolean recorded = runs.record(job);
+        if (!job.failed()) {
+            return ResponseEntity.ok(recorded ? "RECORDED" : "ALREADY_RECORDED");
+        }
+        if (!queue.enqueue(job.queued())) {
             return ResponseEntity.ok("ALREADY_QUEUED");
         }
         worker.wakeUp();
-        LOG.info("GitHub job {} of {}: queued", job.get().jobId(), job.get().repo());
+        LOG.info("GitHub job {} of {}: queued", job.jobId(), job.repo());
         return ResponseEntity.status(202).body("QUEUED");
     }
 }

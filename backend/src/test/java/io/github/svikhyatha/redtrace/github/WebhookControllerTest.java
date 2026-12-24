@@ -13,10 +13,11 @@ import tools.jackson.databind.json.JsonMapper;
 
 class WebhookControllerTest {
     private final FakeJobQueue queue = new FakeJobQueue();
+    private final FakeJobRunStore runs = new FakeJobRunStore();
 
     private MockMvc mvc(GitHubAppProperties props) {
         JobWorker worker = new JobWorker(props, queue, null, new GitHubAppClientTest.MovableClock());
-        return MockMvcBuilders.standaloneSetup(new WebhookController(props, queue, worker, new JsonMapper())).build();
+        return MockMvcBuilders.standaloneSetup(new WebhookController(props, queue, runs, worker, new JsonMapper())).build();
     }
 
     private final MockMvc mvc = mvc(new GitHubAppProperties("123", "key", TestFiles.SECRET, null));
@@ -47,6 +48,22 @@ class WebhookControllerTest {
         assertEquals("ALREADY_QUEUED", again.getResponse().getContentAsString());
         assertEquals(1, queue.events.size());
         assertEquals(GitHubJobProcessorTest.JOB, queue.events.get(9001L));
+        assertEquals(1, runs.jobs.size());
+        assertTrue(runs.jobs.get(9001L).failed());
+    }
+
+    @Test
+    void aSignedPassedJobIsRecordedOnceAndNotQueued() throws Exception {
+        String body = TestFiles.failedJobEvent().replace("\"conclusion\": \"failure\"", "\"conclusion\": \"success\"")
+                .replace("\"run_attempt\": 1", "\"run_attempt\": 2");
+        MvcResult first = send(mvc, "workflow_job", body, TestFiles.sign(TestFiles.SECRET, body));
+        assertEquals(200, first.getResponse().getStatus());
+        assertEquals("RECORDED", first.getResponse().getContentAsString());
+        MvcResult again = send(mvc, "workflow_job", body, TestFiles.sign(TestFiles.SECRET, body));
+        assertEquals("ALREADY_RECORDED", again.getResponse().getContentAsString());
+        assertTrue(queue.events.isEmpty());
+        assertEquals(2, runs.jobs.get(9001L).runAttempt());
+        assertEquals(java.util.List.of(), runs.tests.get(9001L));
     }
 
     @Test
@@ -56,15 +73,17 @@ class WebhookControllerTest {
         assertEquals(401, status("workflow_job", body, TestFiles.sign("wrong secret", body)));
         assertEquals(401, status("workflow_job", body + " ", TestFiles.sign(TestFiles.SECRET, body)));
         assertTrue(queue.events.isEmpty());
+        assertTrue(runs.jobs.isEmpty());
     }
 
     @Test
     void otherEventsAndOtherConclusionsAreAcceptedAndIgnored() throws Exception {
         String ping = "{\"zen\":\"Keep it simple.\",\"hook_id\":1}";
         assertEquals(204, status("ping", ping, TestFiles.sign(TestFiles.SECRET, ping)));
-        String ok = TestFiles.failedJobEvent().replace("\"conclusion\": \"failure\"", "\"conclusion\": \"success\"");
-        assertEquals(204, status("workflow_job", ok, TestFiles.sign(TestFiles.SECRET, ok)));
+        String cancelled = TestFiles.failedJobEvent().replace("\"conclusion\": \"failure\"", "\"conclusion\": \"cancelled\"");
+        assertEquals(204, status("workflow_job", cancelled, TestFiles.sign(TestFiles.SECRET, cancelled)));
         assertTrue(queue.events.isEmpty());
+        assertTrue(runs.jobs.isEmpty());
     }
 
     @Test

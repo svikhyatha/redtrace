@@ -9,6 +9,7 @@
     "status": "completed",
     "conclusion": "failure",
     "name": "build",
+    "workflow_name": "ci",
     "steps": [
       {"name": "Set up job", "status": "completed", "conclusion": "success", "number": 1},
       {"name": "Run mvn -B verify", "status": "completed", "conclusion": "failure", "number": 2}

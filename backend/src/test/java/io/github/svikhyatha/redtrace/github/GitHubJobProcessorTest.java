@@ -16,7 +16,42 @@ class GitHubJobProcessorTest {
 
     private final FakeAnalysisStore store = new FakeAnalysisStore();
     private final FakeGitHub github = new FakeGitHub();
-    private final GitHubJobProcessor processor = new GitHubJobProcessor(github, new AnalysisService(store), store);
+    private final FakeJobRunStore runs = new FakeJobRunStore();
+    private final GitHubJobProcessor processor = new GitHubJobProcessor(github, new AnalysisService(store), store, runs);
+
+    private void recordFailed(long jobId) {
+        runs.record(new FinishedJob(77, "octo-org/example", jobId, 5005, 1, "ci", "build", SHA, true));
+    }
+
+    @Test
+    void theFailedTestsAreReadFromTheWholeLog() {
+        recordFailed(9001);
+        github.log = "[ERROR] a.b.CalcTest.adds -- Time elapsed: 0.01 s <<< FAILURE!\n" + "x\n".repeat(600_000)
+                + "[ERROR] a.b.CalcTest.adds -- Time elapsed: 0.01 s <<< FAILURE!\n"
+                + "[ERROR] a.b.SlowTest.answers -- Time elapsed: 1.2 s <<< ERROR!\n";
+        processor.process(JOB);
+        assertEquals(List.of("a.b.CalcTest.adds", "a.b.SlowTest.answers"), runs.tests.get(9001L));
+        assertEquals(1, store.saved.size());
+    }
+
+    @Test
+    void aNetworkFailureHasNoFailedTests() {
+        recordFailed(9001);
+        processor.process(JOB);
+        assertEquals(List.of(), runs.tests.get(9001L));
+    }
+
+    @Test
+    void whenOnlyTheTestsAreMissingTheLogIsReadAgainButNotStoredTwice() {
+        processor.process(JOB);
+        recordFailed(9001);
+        github.calls.clear();
+        processor.process(JOB);
+        assertEquals(List.of("token 77", "log octo-org/example 9001 ghs_fake", "check octo-org/example " + SHA + " ghs_fake"),
+                github.calls);
+        assertEquals(List.of(), runs.tests.get(9001L));
+        assertEquals(1, store.saved.size());
+    }
 
     @Test
     void aFailedJobIsDownloadedAnalyzedStoredAndAnswered() {
@@ -33,6 +68,7 @@ class GitHubJobProcessorTest {
 
     @Test
     void aRetryAfterTheCheckRunFailedReusesTheStoredAnalysis() {
+        recordFailed(9001);
         github.failOnCheck = new GitHubException("check run: GitHub answered 502");
         assertThrows(GitHubException.class, () -> processor.process(JOB));
         assertEquals(1, store.saved.size());
