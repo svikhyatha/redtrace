@@ -141,12 +141,12 @@ Webhook stores a job row and answers at once. A worker takes jobs with FOR UPDAT
 ### Phase 3: deployment. Done 2026-12-24 (D-071, D-072, D-073)
 Dockerfile and docker-compose (app and PostgreSQL). A free host with HTTPS, rate limiting on the public endpoints, CI that deploys on push to main. Result: a live link.
 Docker is not installed on the development laptop: images are built in CI.
-Live at https://redtrace-mml5.onrender.com (Render free and Neon free). Render deploys after CI passes. Real run: the k08 re-run got a check run 10 seconds after the job failed. Feature work stops here.
+Live at https://redtrace-mml5.onrender.com (Render free and Neon free). Render deploys once the CI job build has passed. Real run: the k08 re-run got a check run 10 seconds after the job failed. Feature work stops here.
 
 ## 8. Future scope (not built)
 
 Also in the README (Future scope).
-1. Flaky-test detection from run history: the same test fails and then passes on the same commit SHA. Measured with precision and recall against hand-checked cases.
+1. Flaky-test detection from run history: the same test fails and then passes on the same commit SHA. Measured with precision and recall against hand-checked cases. BUILT 2026-12-24 (D-074, D-075): results in eval/flaky/RESULTS.md.
 2. GitHub OAuth login, a dashboard per repository and failure trends over time.
 3. A3 rules for the configuration failures A2 still misses and for Java-version failures, tested on a new held-out set (A2 already added the network, DNS and timeout rules, D-064).
 4. Optional LLM fallback only for UNKNOWN results, scored on the existing evaluation against rules only.

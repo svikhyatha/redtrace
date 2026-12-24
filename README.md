@@ -91,7 +91,7 @@ Copy `.env.example` to `.env`, set `REDTRACE_DB_PASSWORD`, then `docker compose 
 With the GitHub App installed on a repository, nobody needs to paste a log:
 
 1. A job fails. GitHub sends a `workflow_job` webhook to `POST /github/webhook`.
-2. Redtrace checks the `X-Hub-Signature-256` header (HMAC-SHA256 of the raw body with the webhook secret) and refuses anything unsigned, wrongly signed or larger than 1 MB. Only jobs that completed with `failure` are handled; every other event is answered and ignored.
+2. Redtrace checks the `X-Hub-Signature-256` header (HMAC-SHA256 of the raw body with the webhook secret) and refuses anything unsigned, wrongly signed or larger than 1 MB. Jobs that completed with `failure` are analyzed. Jobs that passed are only recorded, for [flaky-test detection](#flaky-tests); every other event is answered and ignored.
 3. The job goes into a queue, a PostgreSQL table, and the webhook is answered at once (`202 QUEUED`, or `200 ALREADY_QUEUED` for a job that is there already). A worker takes due jobs with `FOR UPDATE SKIP LOCKED`, so several copies of the app never take the same job. It reads the queue only when a job was just queued, when a retry is due, or every 15 minutes, so a hosted database can sleep when nothing happens. A failed try is repeated after 30 seconds, then 1, 2 and 4 minutes; after 5 tries the job is marked failed.
 4. The worker signs a short JWT with the App's private key, exchanges it for an installation token (kept in memory, at most one hour), and downloads that job's log. The token is not sent to the download link GitHub redirects to.
 5. It analyzes the log with the same rules as the paste page and stores the result with the repository and job id. A job is stored once; a retry reuses the stored analysis instead of downloading the log again.
@@ -106,6 +106,17 @@ The App needs three repository permissions: Actions read, Checks read and write,
 | `REDTRACE_GITHUB_WEBHOOK_SECRET` | the webhook secret |
 
 The live App sends its webhooks to `https://redtrace-mml5.onrender.com/github/webhook`. On a local machine GitHub cannot reach `localhost`, so a relay forwards the webhooks: `npx smee-client --url <your smee.io channel> --target http://localhost:8080/github/webhook`, with the channel as the App's webhook URL.
+
+## Flaky tests
+
+Redtrace records every finished job, passed or failed, with its attempt number and the failed test names read from the Maven Surefire lines. A test is **flaky** when it failed in one attempt and a later attempt of the same job, in the same run on the same commit, passed. Only test failures count: a job that failed in a network or setup step has no failed tests. A timeout inside a test is a test failure.
+
+- When a re-run passes, Redtrace posts a second neutral check run, **Redtrace flaky tests**, for example: "`CalcTest.adds` failed 2 times, passed on re-run".
+- When a job fails on a test that was flaky before, its check run starts with: "This test has been flaky before. A re-run may help, but this could still be a real bug."
+- The **Flaky tests** page (`#/flaky`, `GET /flaky`) lists flaky tests with "failed N times, passed on re-run", and consistent failures (failed every attempt of a re-run job that never passed) separately. N counts only failures followed by a pass in the same run.
+- Nothing is stored as a flag: the page and the check runs compute it from the recorded jobs, so a late or repeated webhook cannot make it wrong.
+
+Evaluated once on 18 cases in the test repository, with the expected answers committed first: easy cases precision 3 of 3 and recall 3 of 3, hard cases precision 7 of 7 and recall 7 of 8 (6 of 7 and 6 of 8 on a strict reading of the written name rule, see the correction in the results). The miss was planned: a flaky test next to a test that always fails, so the job never passes. Test names were read correctly in 24 of 24 failed attempts. The flakiness was simulated and the set is small; details, every miss and the limits are in [eval/flaky/RESULTS.md](eval/flaky/RESULTS.md).
 
 ## Tests
 
@@ -155,14 +166,14 @@ All numbers, every mistake and the limits are in [docs/RESULTS.md](docs/RESULTS.
 ## Deployment
 
 - **Host:** Render's free plan runs the Docker image from the Dockerfile, with HTTPS. The database is Neon's free PostgreSQL. Both are in Singapore.
-- **Deploy:** every push to main runs CI (tests, then the image job). Render deploys only after CI passes.
+- **Deploy:** every push to main runs CI (tests, then the image job). Render deploys once the job `build` has passed.
 - **Settings:** the database login and the App's key and secret are entered in Render's environment settings, never in the repository. `REDTRACE_HEALTH_DB=false` keeps health checks away from the database, so Neon can sleep.
-- **Keep awake:** Render stops a free app after 15 minutes without requests. The `keep-awake` workflow opens the health page every 10 minutes, so webhooks are answered in time.
+- **Keep awake:** Render stops a free app after 15 minutes without requests. A free UptimeRobot monitor opens the health page every 5 minutes, so webhooks are answered in time. (A scheduled GitHub Actions ping was tried first and never ran.)
 
 ## Known limits
 
 - There is no login: every analysis is visible to anyone who opens the site.
-- Free hosting: GitHub can delay or skip a scheduled ping, and then the first request waits for the app to start. GitHub turns scheduled workflows off after 60 days without activity in the repository.
+- Free hosting: if the uptime monitor stops, the first request after 15 quiet minutes waits about a minute for the app to start.
 - If a try stops after the check run was posted but before the job was marked done, the retry posts a second check run.
 - A log longer than the limit keeps only its end, where the failure usually is.
 - A failure in one CI run counts once only if the run link was given. Logs without a link count every time.
@@ -173,7 +184,7 @@ All numbers, every mistake and the limits are in [docs/RESULTS.md](docs/RESULTS.
 
 Not built. Each one would need its own tests, and the analyzer ones their own held-out set.
 
-1. Flaky-test detection: the same test fails and then passes on the same commit. Measured with precision and recall against hand-checked cases.
+1. Flaky-test detection: built on 2026-12-24, see [Flaky tests](#flaky-tests). Still open: real flaky tests from other repositories, and Gradle.
 2. GitHub login, a dashboard per repository, and failure trends over time.
 3. A3 rules for the configuration failures A2 still misses and for Java-version failures, tested on a new held-out set. (A2 already has the network, DNS and timeout rules.)
 4. An optional LLM fallback, only for UNKNOWN results, scored on the existing sets against the rules alone.
