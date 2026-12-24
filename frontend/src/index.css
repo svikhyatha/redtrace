@@ -110,3 +110,21 @@ dd {
   font-size: 0.9em;
   opacity: 0.75;
 }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 1rem;
+}
+
+th,
+td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.4rem 0.5rem;
+  border-bottom: 1px solid #ddd;
+}
+
+td code {
+  word-break: break-all;
+}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { DetailPage } from './DetailPage'
+import { FlakyPage } from './FlakyPage'
 import { GroupsPage } from './GroupsPage'
 import { SubmitPage } from './SubmitPage'
 
@@ -18,6 +19,7 @@ function page(hash: string) {
   const id = /^#\/analyses\/(\d+)$/.exec(hash)?.[1]
   if (id) return <DetailPage key={id} id={id} />
   if (hash === '#/groups') return <GroupsPage />
+  if (hash === '#/flaky') return <FlakyPage />
   if (hash === '' || hash === '#/') return <SubmitPage />
   return <p>Page not found.</p>
 }
@@ -30,6 +32,7 @@ export default function App() {
         <strong>Redtrace</strong>
         <a href="#/">Analyze a log</a>
         <a href="#/groups">Recurring failures</a>
+        <a href="#/flaky">Flaky tests</a>
       </nav>
       <main>{page(hash)}</main>
     </>

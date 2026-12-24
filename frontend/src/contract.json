@@ -21,5 +21,27 @@
     "latestId": 7,
     "failureClass": "INFRA_NETWORK",
     "evidence": ["curl: (22) The requested URL returned error: 503"]
+  },
+  "flaky": {
+    "flaky": [
+      {
+        "repo": "some-org/some-repo",
+        "test": "org.example.CalcTest.adds",
+        "failedThenPassed": 2,
+        "runs": 1,
+        "lastSeen": "2026-12-24T10:00:00Z",
+        "lastRunUrl": "https://github.com/some-org/some-repo/actions/runs/123"
+      }
+    ],
+    "consistent": [
+      {
+        "repo": "some-org/some-repo",
+        "test": "org.example.CalcTest.subtracts",
+        "runs": 1,
+        "failedAttempts": 3,
+        "lastSeen": "2026-12-24T11:00:00Z",
+        "lastRunUrl": "https://github.com/some-org/some-repo/actions/runs/124"
+      }
+    ]
   }
 }

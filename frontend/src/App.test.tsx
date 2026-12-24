@@ -3,16 +3,18 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from './App'
-import { MAX_LOG_LENGTH, type Analysis, type Group } from './api'
+import { MAX_LOG_LENGTH, type Analysis, type FlakyReport, type Group } from './api'
 import contract from './contract.json'
 
 // The JSON that the backend's ContractTest checks against the real controllers.
 // The types here make `npm run build` fail if api.ts expects a field that is not in it.
-const agreed: { request: { log: string; runUrl: string }; analysis: Analysis; group: Group } = contract
+const agreed: { request: { log: string; runUrl: string }; analysis: Analysis; group: Group; flaky: FlakyReport } =
+  contract
 
 // A small fake backend. Each test fills these, and fetch answers from them.
 let analyses: Analysis[]
 let groups: Group[]
+let flaky: FlakyReport
 let failWith: number | null
 
 function analysis(id: number, changes: Partial<Analysis> = {}): Analysis {
@@ -39,6 +41,7 @@ function group(count: number, evidence: string): Group {
 async function fakeFetch(path: string, options?: RequestInit) {
   if (failWith) return new Response('', { status: failWith })
   if (path === '/groups') return Response.json(groups)
+  if (path === '/flaky') return Response.json(flaky)
   if (path === '/analyses' && options?.method === 'POST') {
     const body = JSON.parse(String(options.body))
     expect(Object.keys(body)).toEqual(Object.keys(agreed.request))
@@ -63,6 +66,7 @@ const logBox = () => screen.getByLabelText<HTMLTextAreaElement>('Log text')
 beforeEach(() => {
   analyses = []
   groups = []
+  flaky = { flaky: [], consistent: [] }
   failWith = null
   vi.stubGlobal('fetch', vi.fn(fakeFetch))
 })
@@ -182,4 +186,28 @@ test('the menu switches pages', async () => {
   open('#/')
   await userEvent.click(within(screen.getByRole('navigation')).getByRole('link', { name: 'Recurring failures' }))
   await screen.findByRole('heading', { name: 'Recurring failures' })
+})
+
+test('the flaky page shows flaky tests and, separately, consistent failures', async () => {
+  flaky = agreed.flaky
+  open('#/flaky')
+  const flakyTable = (await screen.findByRole('heading', { name: 'Failed, then passed on re-run' }))
+    .nextElementSibling as HTMLElement
+  expect(within(flakyTable).getByText('org.example.CalcTest.adds')).toBeTruthy()
+  expect(within(flakyTable).getByText('failed 2 times, passed on re-run (1 run)')).toBeTruthy()
+  expect(within(flakyTable).queryByText('org.example.CalcTest.subtracts')).toBeNull()
+  const consistent = screen.getByRole('heading', { name: 'Consistent failures' })
+  const consistentTable = consistent.nextElementSibling?.nextElementSibling as HTMLElement
+  expect(within(consistentTable).getByText('org.example.CalcTest.subtracts')).toBeTruthy()
+  expect(within(consistentTable).getByText('failed every attempt (3 attempts, 1 run)')).toBeTruthy()
+  expect(within(consistentTable).getByRole('link').getAttribute('href')).toBe(
+    'https://github.com/some-org/some-repo/actions/runs/124',
+  )
+})
+
+test('the flaky page says when nothing was found', async () => {
+  open('#/')
+  await userEvent.click(within(screen.getByRole('navigation')).getByRole('link', { name: 'Flaky tests' }))
+  expect(await screen.findByText('No flaky test found yet.')).toBeTruthy()
+  expect(screen.getByText('No consistent failure found yet.')).toBeTruthy()
 })

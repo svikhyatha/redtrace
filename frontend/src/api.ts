@@ -21,6 +21,32 @@ export type Group = {
   evidence: string[]
 }
 
+/** Same fields as FlakyTest in the backend (D-074). */
+export type FlakyTest = {
+  repo: string
+  test: string
+  failedThenPassed: number
+  runs: number
+  lastSeen: string
+  lastRunUrl: string
+}
+
+/** Same fields as ConsistentFailure in the backend. */
+export type ConsistentFailure = {
+  repo: string
+  test: string
+  runs: number
+  failedAttempts: number
+  lastSeen: string
+  lastRunUrl: string
+}
+
+/** Same fields as FlakyReport in the backend. */
+export type FlakyReport = {
+  flaky: FlakyTest[]
+  consistent: ConsistentFailure[]
+}
+
 /** Same limit as AnalysisRequest in the backend. */
 export const MAX_LOG_LENGTH = 1_000_000
 
@@ -61,4 +87,8 @@ export function getAnalyses() {
 
 export function getGroups() {
   return call<Group[]>('/groups')
+}
+
+export function getFlaky() {
+  return call<FlakyReport>('/flaky')
 }
