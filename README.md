@@ -6,7 +6,9 @@ Redtrace reads the log of a failed GitHub Actions job, shows the lines that expl
 
 ![The recurring failures page, showing a network failure seen twice](docs/images/recurring-failures.png)
 
-**Status:** the app works on a local machine, and the GitHub App was tested on a real repository through a webhook relay. It is not deployed yet. It was evaluated on two small held-out sets, each run once, and the results below are counts from those sets, not a claim about CI failures in general.
+**Live:** https://redtrace-mml5.onrender.com (free hosting; if nobody used it for a while, the first page can take about a minute).
+
+**Status:** deployed, and the GitHub App runs on a real repository: a failed job gets a Redtrace check run about 10 seconds later. It was evaluated on two small held-out sets, each run once, and the results below are counts from those sets, not a claim about CI failures in general.
 
 ## What it does
 
@@ -103,7 +105,7 @@ The App needs three repository permissions: Actions read, Checks read and write,
 | `REDTRACE_GITHUB_APP_PRIVATE_KEY` | the private key in PEM form; line breaks may be written as `\n` |
 | `REDTRACE_GITHUB_WEBHOOK_SECRET` | the webhook secret |
 
-On a local machine GitHub cannot reach `localhost`, so a relay forwards the webhooks: `npx smee-client --url <your smee.io channel> --target http://localhost:8080/github/webhook`, with the channel as the App's webhook URL.
+The live App sends its webhooks to `https://redtrace-mml5.onrender.com/github/webhook`. On a local machine GitHub cannot reach `localhost`, so a relay forwards the webhooks: `npx smee-client --url <your smee.io channel> --target http://localhost:8080/github/webhook`, with the channel as the App's webhook URL.
 
 ## Tests
 
@@ -150,14 +152,32 @@ Results are reported as counts, the sets are never added together, and the limit
 
 All numbers, every mistake and the limits are in [docs/RESULTS.md](docs/RESULTS.md).
 
+## Deployment
+
+- **Host:** Render's free plan runs the Docker image from the Dockerfile, with HTTPS. The database is Neon's free PostgreSQL. Both are in Singapore.
+- **Deploy:** every push to main runs CI (tests, then the image job). Render deploys only after CI passes.
+- **Settings:** the database login and the App's key and secret are entered in Render's environment settings, never in the repository. `REDTRACE_HEALTH_DB=false` keeps health checks away from the database, so Neon can sleep.
+- **Keep awake:** Render stops a free app after 15 minutes without requests. The `keep-awake` workflow opens the health page every 10 minutes, so webhooks are answered in time.
+
 ## Known limits
 
-- It runs locally, for one user, without a login.
+- There is no login: every analysis is visible to anyone who opens the site.
+- Free hosting: GitHub can delay or skip a scheduled ping, and then the first request waits for the app to start. GitHub turns scheduled workflows off after 60 days without activity in the repository.
 - If a try stops after the check run was posted but before the job was marked done, the retry posts a second check run.
 - A log longer than the limit keeps only its end, where the failure usually is.
 - A failure in one CI run counts once only if the run link was given. Logs without a link count every time.
 - Failures are grouped only when their evidence lines match after removing things like timestamps and run ids. The same failure can end up in two groups, for example when a line number changes.
 - Logs are limited to 1,000,000 characters, and lists to 100 rows. `POST /analyses` is limited to 20 a minute per address and 200 a minute in total.
+
+## Future scope
+
+Not built. Each one would need its own tests, and the analyzer ones their own held-out set.
+
+1. Flaky-test detection: the same test fails and then passes on the same commit. Measured with precision and recall against hand-checked cases.
+2. GitHub login, a dashboard per repository, and failure trends over time.
+3. A3 rules for the configuration failures A2 still misses and for Java-version failures, tested on a new held-out set. (A2 already has the network, DNS and timeout rules.)
+4. An optional LLM fallback, only for UNKNOWN results, scored on the existing sets against the rules alone.
+5. Gradle support: a failing-step and evidence parser for Gradle output, with its own labeled cases.
 
 ## License
 

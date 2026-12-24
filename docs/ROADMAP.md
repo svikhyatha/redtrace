@@ -138,13 +138,14 @@ Known limit: the work runs inside the webhook request and GitHub waits 10 second
 ### Phase 2: job queue. Done 2026-12-23 (D-070)
 Webhook stores a job row and answers at once. A worker takes jobs with FOR UPDATE SKIP LOCKED (D-003), retries with backoff, and gives up after a fixed number of tries. Idempotent: one job id is processed once.
 
-### Phase 3: deployment
+### Phase 3: deployment. Done 2026-12-24 (D-071, D-072, D-073)
 Dockerfile and docker-compose (app and PostgreSQL). A free host with HTTPS, rate limiting on the public endpoints, CI that deploys on push to main. Result: a live link.
 Docker is not installed on the development laptop: images are built in CI.
+Live at https://redtrace-mml5.onrender.com (Render free and Neon free). Render deploys after CI passes. Real run: the k08 re-run got a check run 10 seconds after the job failed. Feature work stops here.
 
 ## 8. Future scope (not built)
 
-Written into the README after phase 3.
+Also in the README (Future scope).
 1. Flaky-test detection from run history: the same test fails and then passes on the same commit SHA. Measured with precision and recall against hand-checked cases.
 2. GitHub OAuth login, a dashboard per repository and failure trends over time.
 3. A3 rules for the configuration failures A2 still misses and for Java-version failures, tested on a new held-out set (A2 already added the network, DNS and timeout rules, D-064).
