@@ -1,47 +1,54 @@
 # Project state
 
-Last updated: 2026-12-21 (Set C run done, app uses A2)
+Last updated: 2026-12-24 (phase 3 done, live)
 
 ## Summary
-M2, M3 (backend) and M4 (React) are done. The analyzer library and CLI exist, and the backend has POST /analyses, which stores its result in PostgreSQL (D-050). GET /analyses, GET /analyses/{id} and GET /groups exist (D-051). The three pages exist in frontend/ (D-052, D-053). The jar serves the pages and the endpoints on port 8080 (D-054). Held-out runs done: A1 on Set B (Run 7) and A2 on Set C (Run 9). Next: blind re-label of Set A.
+Redtrace reads the log of a failed GitHub Actions job (Java/Maven), shows the evidence lines, names the failure class, fingerprints it and groups repeats. It is live at https://redtrace-mml5.onrender.com and runs as a GitHub App on svikhyatha/redtrace-setb. The MVP was finished on 2026-12-21; the three phases of D-068 (GitHub App, queue, deployment) were finished on 2026-12-24. Feature work then stopped. The only open evaluation step is the owner's blind re-label of Set A.
 
-## Environment (verified from command output in Tasks 0-3)
+## Environment (development laptop)
 | Item | Status |
 |---|---|
-| OS | Windows 11 Home, build 26300, 64-bit |
-| RAM / free disk | 31.7 GB / 688.9 GB free on C: |
+| OS | Windows 11 Home, build 26300, 64-bit, PowerShell 5.1 |
 | Git | 2.53.0.windows.2; user.name and user.email set globally |
-| JDK | Oracle JDK 25.0.1 LTS (java and javac 25.0.1) at C:\Program Files\Java\jdk-25; JAVA_HOME not set; newer 25.0.x patches exist |
-| Maven | Not installed globally by design; the Maven Wrapper in backend/ downloaded Maven and built the project (verified Task 7) |
+| JDK | Oracle JDK 25.0.1 LTS at C:\Program Files\Java\jdk-25; JAVA_HOME not set |
+| Maven | Not installed; the Maven Wrapper (mvnw.cmd at the repository root) is used |
 | Node / npm | v24.14.1 / 11.11.0 |
-| Editor | VS Code 1.145.2 with Extension Pack for Java and Spring Boot Extension Pack installed (Task 6) |
-| winget | v1.30.320 |
-| GitHub CLI | 2.106.1, logged in as svikhyatha (HTTPS; scopes gist, read:org, repo, workflow) |
-| Docker | Not installed (not used; no Testcontainers) |
-| WSL | Not installed (not needed without Docker) |
-| PostgreSQL / psql | PostgreSQL 19, service postgresql-x64-19, localhost:5432, psql in C:\Program Files\PostgreSQL\19\bin. Role redtrace and database redtrace created and login checked 2026-12-20 |
-| Virtualization | Hypervisor detected and virtualization-based security running; the firmware flag printed False, which is unreliable |
+| PostgreSQL | 19, service postgresql-x64-19, localhost:5432, role and database redtrace. psql in C:\Program Files\PostgreSQL\19\bin |
+| Docker | Not installed. The image is built and tested in CI (job image) and built by Render |
+| GitHub CLI | Installed and logged in, but not used for this project (it holds a stored token, see the token rule in D-068) |
+| Editor | VS Code with the Java and Spring Boot extension packs |
 
 ## Implemented features
-- analyzer: log cleaning, evidence lines, classification, fingerprint, baselines, evaluation harness (A1 frozen at 4e55e4b and run once on held-out Set B, Run 7, D-062; A2 frozen at 17b9179 and run once on Set C, Run 9, D-063 and D-064), CLI (the CLI uses A0).
-- backend: Spring Boot 4.1.3 on Java 25, health endpoint, POST /analyses (uses A2, stores the result with Flyway and JdbcClient), GET /analyses, GET /analyses/{id}, GET /groups. An optional GitHub run link makes one run count once per group (D-067).
-- frontend: submit page (paste a log, choose a file or try a made-up example, see the result and the 10 newest analyses), recurring failures page, analysis detail page.
-- CI: .github/workflows/ci.yml runs all tests, including the SQL tests and the 11 frontend tests, on every push (D-056, D-058).
+- analyzer: log cleaning, failing step, evidence lines, classification, fingerprint, baselines and evaluation harness. A0 (CLI), A1 (frozen at 4e55e4b, held-out Set B run once, Run 7) and A2 (frozen at 17b9179, held-out Set C run once, Run 9). The app uses A2 (D-066).
+- backend: Spring Boot 4.1.3 on Java 25, PostgreSQL through Flyway (V1 analyses, V2 run link, V3 GitHub job, V4 job queue) and JdbcClient. POST /analyses (rate limited, D-071), GET /analyses, GET /analyses/{id}, GET /groups, /actuator/health. A wrong REDTRACE_DB_URL stops the start with a plain message.
+- GitHub App (D-068, D-069): POST /github/webhook checks the HMAC signature and queues failed workflow_job events. App id 6349383, name redtrace-svikhyatha, installed only on svikhyatha/redtrace-setb. Its webhook URL is the live site.
+- Job queue (D-070, D-072): table github_jobs, worker with FOR UPDATE SKIP LOCKED, 5 tries with backoff, one row per job. The worker reads the database only when a job was queued, a retry is due, or every 15 minutes.
+- Check run: neutral, named Redtrace, class as title, evidence in the summary.
+- frontend: React 19 + TypeScript + Vite, served from the jar: submit page (paste, file, examples, 10 newest), recurring failures page, analysis detail page.
+- Docker (D-071): three-stage Dockerfile, docker-compose.yml with postgres:19, .env.example.
+- CI: .github/workflows/ci.yml, job build (lint, all tests including SQL tests on PostgreSQL 19, jar smoke test) and job image (compose up, pages, analysis, rate limit, webhook off, non-root user). keep-awake.yml pings the live health page every 10 minutes.
+- Tests: analyzer 198, backend 88 (11 need a database), frontend 12.
+
+## Deployment (D-073)
+- Render free web service, Docker, Singapore, HTTPS. Deploys after CI passes on main.
+- Neon free PostgreSQL, Singapore.
+- Settings live only in Render's environment page: REDTRACE_DB_URL, REDTRACE_DB_USER, REDTRACE_DB_PASSWORD, REDTRACE_FORWARD_HEADERS=native, REDTRACE_HEALTH_DB=false, the three REDTRACE_GITHUB_* values.
+- Checked live on 2026-12-24: health, pages, database read, unsigned webhook refused, a real failed job got a check run about 10 seconds later.
 
 ## Repository
-- GitHub: https://github.com/svikhyatha/redtrace (public)
-- Local path: C:\Users\svikh\dev\redtrace
-- Branch: main (first commit 61e12ed, pushed to origin/main)
-
-## Build layout
-Root Maven reactor (pom.xml, Maven Wrapper) builds github-client, harvester, analyzer and backend on Java 25. The backend depends on the analyzer. github-client has the core single-request GET (Task 13: headers, rate-limit parsing, error mapping, no redirects); Task 14 added pagination (Paginator, LinkHeader) and retry (RetryingRequester, RetryPolicy, Sleeper); Task 15 added WaitListener and WaitEvent, BudgetedRequester and ThrottlingRequester; Task 16 added LogDownloader, LogLocationPolicy, LogStatus, LogDownloadResult and GitHubPaths. Task 17 added SecretScanner to the harvester module (findings carry only kind, confidence and line; HIGH means quarantine). Task 18 added the harvester pipeline (ArtifactStore, RepoHarvester, HarvestOptions, HarvestSummary, Json and the command line in HarvesterMain): one repository per run, filesystem-as-state storage, resumable. Use new RetryingRequester(client::get, policy) to combine them. Not implemented: rerun-attempt collection (needed for flaky labels), repository selection, scheduling.
+- GitHub: https://github.com/svikhyatha/redtrace (public), branch main.
+- Local path: C:\Users\svikh\dev\redtrace. CLAUDE.md is local and not in git.
+- Fault repository: https://github.com/svikhyatha/redtrace-setb (branches case/k01 to case/k40 for the sets, case/live1 to case/live4 for the live demo), local clone C:\Users\svikh\dev\redtrace-setb.
 
 ## Data
-No datasets downloaded and no GitHub token created. Two unauthenticated pilot harvests: alibaba/druid (id 2700159) with 10 listed failed runs, of which 7 never ran (fork pull requests that expired after 30 days) and 3 ran and failed, and apache/accumulo (id 2524488) with 1 failed run. So 4 runs really failed, with 9 failed jobs, all in the Maven build step and all fork pull_request events. 0 logs (HTTP 403 without a token). 0.2 MB in C:\Users\svikh\redtrace-data. Harvester design is in docs/HARVESTER_DESIGN.md.
+Outside git in C:\Users\svikh\redtrace-data (about 21 MB): Set A fixtures (11 real hand-labeled jobs), Set B logs (30 jobs, setb), Set C logs (10 jobs, setc), the Set A re-label pack (relabel) with its sealed key, run reports run1 to run9, and the history backup bundle from 2026-12-20. No external datasets and no personal access token. Results are in docs/RESULTS.md as counts.
 
 ## Known issues
 - JDK patch level is behind the latest 25.0.x.
-- K-001: Mockito self-attaches a Java agent during tests and the JDK warns that dynamic agent loading will be disallowed in a future release. Fix the Maven test configuration later.
+- K-001: Mockito self-attaches a Java agent during tests and the JDK warns that dynamic agent loading will be disallowed in a future release.
+- Free hosting: a missed keep-awake ping means a cold start of about a minute.
 
 ## Next actions
-See docs/ROADMAP.md.
+1. Owner: blind re-label of Set A (steps in redtrace-data\relabel\STEPS.txt), then compare with the key, counts only.
+2. Flaky-test detection: plan approved 2026-12-24, in progress (hard stop 2027-01-05).
+3. Future scope list: README and docs/ROADMAP.md section 8.
