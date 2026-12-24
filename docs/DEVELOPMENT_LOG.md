@@ -71,3 +71,6 @@ A screenshot of one old druid run plus a local check of all 11 stored runs showe
 
 ### Rerun probes
 Two throwaway probes (no code added to the repository) showed that run_attempt above 1 is mostly an approval artifact for fork pull requests: attempt 1 is action_required with zero jobs. Only 1 of 6 sampled runs was a real fail-then-pass, so the earlier count of 140 reruns overstates the rerun signal. Retracted a reasoning step about dubbo (a listing only shows each run's final attempt). Decision D-042. Pilot budget 38 of 40 used.
+
+### After 2026-12-16
+The log stops here. Later work (the MVP analyzer and its evaluation, backend, pages, GitHub App, queue, deployment and flaky-test detection) is recorded decision by decision in docs/DECISIONS.md (D-041 to D-075), with the current summary in docs/PROJECT_STATE.md.

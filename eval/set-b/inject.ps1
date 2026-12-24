@@ -1,6 +1,6 @@
 param(
   [string]$Set = $PSScriptRoot,
-  [string]$Repo = "C:\Users\svikh\dev\redtrace-setb",
+  [Parameter(Mandatory)][string]$Repo,
   [string[]]$Only = @()
 )
 $ErrorActionPreference = "Stop"

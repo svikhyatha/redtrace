@@ -47,6 +47,8 @@ There is no machine learning and no LLM. Every answer comes from a rule you can 
 | `GET /analyses` | the newest 100 analyses |
 | `GET /analyses/{id}` | one analysis |
 | `GET /groups` | analyses grouped by fingerprint, largest group first |
+| `GET /flaky` | flaky tests and consistent failures, optionally for one repository with `?repo=owner/name` (see [Flaky tests](#flaky-tests)) |
+| `GET /job-runs` | the newest 100 finished GitHub jobs Redtrace recorded, also with `?repo=` |
 | `POST /github/webhook` | GitHub App webhooks (see below); off unless the App is configured |
 
 The reasons behind the design are in [docs/DECISIONS.md](docs/DECISIONS.md).

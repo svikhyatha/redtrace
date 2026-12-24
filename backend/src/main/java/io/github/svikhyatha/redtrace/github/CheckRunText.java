@@ -40,7 +40,7 @@ final class CheckRunText {
                     .append("`. ");
         }
         s.append("Redtrace analysis ").append(a.id())
-                .append(". Found by fixed rules; no AI. Redtrace never fails a build: this check is neutral.");
+                .append(". Found by fixed rules. Redtrace never fails a build: this check is neutral.");
         return s.toString();
     }
 
@@ -71,7 +71,7 @@ final class CheckRunText {
                 + "of the same commit:\n\n");
         tests.forEach((test, n) -> s.append("- `").append(safe(test)).append("` failed ").append(times(n))
                 .append(", passed on re-run\n"));
-        return s.append("\nA flaky test can still hide a real bug. Found by a fixed rule; no AI. ")
+        return s.append("\nA flaky test can still hide a real bug. Found by a fixed rule. ")
                 .append("Redtrace never fails a build: this check is neutral.").toString();
     }
 

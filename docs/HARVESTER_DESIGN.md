@@ -1,5 +1,7 @@
 # Harvester design
 
+Note (2026-12-24): the harvester was built and piloted (docs/TESTING.md, Tasks 16 to 18), then parked when D-046 reset the scope: unauthenticated log downloads are refused by GitHub (D-040), and the app does not use it. This document is kept as the design record.
+
 Status (2026-12-15): design approved for research, documentation and an unauthenticated pilot only. No harvester code, no GitHub token, no harvest and no dataset download exist yet. Items marked "verify in pilot" are assumptions.
 
 ## 1. Goal and non-goals
@@ -42,7 +44,7 @@ Retention facts: logs and artifacts are kept 90 days by default; public repos ca
 - Request budget and storage: estimates only (about 200 requests per repo at 60 failed runs, so about 20,000 requests for 100 repos, which is about 4 hours of the 5,000 per hour quota; logs perhaps 3 to 11 GB). The pilot measures real counts per run, job and log, and these numbers are replaced with measured ones.
 
 ## 5. Data layout (outside the repo)
-C:\Users\svikh\redtrace-data\
+redtrace-data\   (outside the repository)
 - raw\ immutable API payloads and gzipped logs exactly as fetched
 - processed\ derived tables and labels, regenerable from raw
 - metadata\ repo list, selection-criteria snapshot, license manifest, checkpoints, schema version

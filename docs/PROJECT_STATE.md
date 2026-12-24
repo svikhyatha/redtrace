@@ -3,7 +3,7 @@
 Last updated: 2026-12-24 (flaky-test detection done, D-074, D-075)
 
 ## Summary
-Redtrace reads the log of a failed GitHub Actions job (Java/Maven), shows the evidence lines, names the failure class, fingerprints it and groups repeats. It is live at https://redtrace-mml5.onrender.com and runs as a GitHub App on svikhyatha/redtrace-setb. The MVP was finished on 2026-12-21; the three phases of D-068 (GitHub App, queue, deployment) were finished on 2026-12-24. Feature work then stopped. The only open evaluation step is the owner's blind re-label of Set A.
+Redtrace reads the log of a failed GitHub Actions job (Java/Maven), shows the evidence lines, names the failure class, fingerprints it and groups repeats. It is live at https://redtrace-mml5.onrender.com and runs as a GitHub App on svikhyatha/redtrace-setb. The MVP was finished on 2026-12-21; the three phases of D-068 (GitHub App, queue, deployment) and flaky-test detection (D-074) were finished on 2026-12-24. Feature work then stopped. The only open evaluation step is the owner's blind re-label of Set A.
 
 ## Environment (development laptop)
 | Item | Status |
@@ -28,7 +28,7 @@ Redtrace reads the log of a failed GitHub Actions job (Java/Maven), shows the ev
 - frontend: React 19 + TypeScript + Vite, served from the jar: submit page (paste, file, examples, 10 newest), recurring failures page, analysis detail page.
 - Docker (D-071): three-stage Dockerfile, docker-compose.yml with postgres:19, .env.example.
 - CI: .github/workflows/ci.yml, job build (lint, all tests including SQL tests on PostgreSQL 19, jar smoke test) and job image (compose up, pages, analysis, rate limit, webhook off, non-root user).
-- Tests: analyzer 207, backend 131 (26 need a database), frontend 14.
+- Tests: analyzer 207, backend 126 (26 need a database), github-client 101, harvester 51, frontend 14.
 
 ## Deployment (D-073)
 - Render free web service, Docker, Singapore, HTTPS. Deploys when the CI job build has passed on main (it does not wait for the job image).
@@ -38,11 +38,10 @@ Redtrace reads the log of a failed GitHub Actions job (Java/Maven), shows the ev
 
 ## Repository
 - GitHub: https://github.com/svikhyatha/redtrace (public), branch main.
-- Local path: C:\Users\svikh\dev\redtrace. CLAUDE.md is local and not in git.
-- Fault repository: https://github.com/svikhyatha/redtrace-setb (branches case/k01 to case/k40 for the sets, case/live1 to case/live4 for the live demo), local clone C:\Users\svikh\dev\redtrace-setb.
+- Fault repository: https://github.com/svikhyatha/redtrace-setb (branches case/k01 to case/k40 for the sets, case/live1 to case/live4 for the live demo, case/flaky-* for the flaky-test evaluation).
 
 ## Data
-Outside git in C:\Users\svikh\redtrace-data (about 21 MB): Set A fixtures (11 real hand-labeled jobs), Set B logs (30 jobs, setb), Set C logs (10 jobs, setc), the Set A re-label pack (relabel) with its sealed key, run reports run1 to run9, and the history backup bundle from 2026-12-20. No external datasets and no personal access token. Results are in docs/RESULTS.md as counts.
+Outside git in a private data folder, redtrace-data (about 21 MB): Set A fixtures (11 real hand-labeled jobs), Set B logs (30 jobs, setb), Set C logs (10 jobs, setc), the Set A re-label pack (relabel) with its sealed key, run reports run1 to run9, and the flaky-test report, and the history backup bundle from 2026-12-20. No external datasets and no personal access token. Results are in docs/RESULTS.md as counts.
 
 ## Known issues
 - JDK patch level is behind the latest 25.0.x.

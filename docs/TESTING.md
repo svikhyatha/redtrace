@@ -1,5 +1,15 @@
 # Testing
 
+## Current state (2026-12-24)
+| Part | Tests | Command |
+|---|---|---|
+| analyzer | 207 | `.\mvnw.cmd -B -pl analyzer test` |
+| github-client, harvester | 101, 51 | `.\mvnw.cmd -B test` |
+| backend | 126, of which 26 run real SQL | `.\mvnw.cmd -B -pl backend -am test` |
+| frontend | 14 | `npm test` in frontend/ |
+
+The SQL tests are skipped unless `REDTRACE_DB_TEST=true`, `REDTRACE_DB_PASSWORD` is set and PostgreSQL is running; GitHub Actions runs them on every push with a temporary PostgreSQL 19, plus a smoke test of the jar and of the Docker image. Testcontainers was dropped from the plan (no Docker on the development laptop); the evaluations of the rules are in docs/RESULTS.md and eval/flaky/RESULTS.md. The test log below covers the early tasks and is kept as a record.
+
 ## Strategy (initial)
 Define expected behaviour before testing. A feature is complete only when its important behaviours pass. Planned layers: unit, integration (Testcontainers with PostgreSQL), API, frontend, evaluation of algorithms against the benchmark, plus negative, boundary, security and performance tests where relevant.
 
@@ -12,7 +22,7 @@ Define expected behaviour before testing. A feature is complete only when its im
 | T-004 | GET /actuator (exposure check) | Only health endpoints exposed | Links: self, health, health-path (Task 8) | Pass | Manual |
 
 ## Known gaps
-- T-002 to T-004 were run by hand. Turn them into automated tests.
+- T-002 to T-004 were run by hand. Later covered automatically: the CI jar smoke test checks health and the pages.
 - K-001: Mockito self-attaching agent warning in test output. No test failure.
 ## Planned: harvester pilot criteria
 Stage 1 stub-server tests and the Stage 2 live unauthenticated pilot are defined in docs/HARVESTER_DESIGN.md section 9. Results will be added to the test log above.

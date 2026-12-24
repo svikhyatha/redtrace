@@ -1,7 +1,7 @@
 param(
   [string]$Set = $PSScriptRoot,
   [string]$Downloads = "$env:USERPROFILE\Downloads",
-  [string]$Data = "C:\Users\svikh\redtrace-data\setb",
+  [Parameter(Mandatory)][string]$Data,
   [int]$Hours = 24
 )
 $here = (Resolve-Path $Set).Path
