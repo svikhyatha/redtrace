@@ -17,7 +17,64 @@ class GitHubJobProcessorTest {
     private final FakeAnalysisStore store = new FakeAnalysisStore();
     private final FakeGitHub github = new FakeGitHub();
     private final FakeJobRunStore runs = new FakeJobRunStore();
-    private final GitHubJobProcessor processor = new GitHubJobProcessor(github, new AnalysisService(store), store, runs);
+    private final FakeFlakyStore flaky = new FakeFlakyStore();
+    private final GitHubJobProcessor processor =
+            new GitHubJobProcessor(github, new AnalysisService(store), store, runs, flaky);
+    private static final WorkflowJobEvent PASSED =
+            new WorkflowJobEvent(77, "octo-org/example", 9100, 5005, SHA, WorkflowJobEvent.FLAKY);
+
+    private void recordPassed() {
+        runs.record(new FinishedJob(77, "octo-org/example", 9100, 5005, 2, "ci", "build", SHA, false));
+    }
+
+    @Test
+    void aPassedReRunPostsItsFlakyTests() {
+        recordPassed();
+        flaky.forJob = new io.github.svikhyatha.redtrace.flaky.RunFlaky(false, java.util.Map.of("a.b.CalcTest.adds", 2));
+        processor.process(PASSED);
+        assertEquals("ci build 2", flaky.askedJob);
+        assertEquals(List.of("token 77", "check octo-org/example " + SHA + " ghs_fake"), github.calls);
+        assertEquals(CheckRunText.FLAKY_NAME, github.checkName);
+        assertEquals("Flaky test: CalcTest.adds", github.checkTitle);
+        assertTrue(github.checkSummary.contains("`a.b.CalcTest.adds` failed 2 times, passed on re-run"));
+        assertTrue(store.saved.isEmpty());
+    }
+
+    @Test
+    void aPassedReRunAfterNonTestFailuresPostsNothing() {
+        recordPassed();
+        flaky.forJob = new io.github.svikhyatha.redtrace.flaky.RunFlaky(false, java.util.Map.of());
+        processor.process(PASSED);
+        assertTrue(github.calls.isEmpty());
+    }
+
+    @Test
+    void aPassedReRunWaitsWhileAnEarlierLogIsUnread() {
+        recordPassed();
+        flaky.forJob = new io.github.svikhyatha.redtrace.flaky.RunFlaky(true, java.util.Map.of("a.b.X.y", 1));
+        assertThrows(IllegalStateException.class, () -> processor.process(PASSED));
+        assertTrue(github.calls.isEmpty());
+    }
+
+    @Test
+    void aFailureOnAKnownFlakyTestSaysSoFirst() {
+        recordFailed(9001);
+        github.log = "[ERROR] a.b.CalcTest.adds -- Time elapsed: 0.01 s <<< FAILURE!\n";
+        flaky.known = List.of(new io.github.svikhyatha.redtrace.flaky.FlakyTest("octo-org/example", "a.b.CalcTest.adds",
+                3, 2, java.time.Instant.EPOCH, "https://github.com/octo-org/example/actions/runs/1"));
+        processor.process(JOB);
+        assertEquals(List.of("a.b.CalcTest.adds"), flaky.askedTests);
+        assertEquals("Redtrace", github.checkName);
+        assertTrue(github.checkSummary.startsWith("**" + CheckRunText.KNOWN_FLAKY + "**"), github.checkSummary);
+        assertTrue(github.checkSummary.contains("`a.b.CalcTest.adds`: failed 3 times, passed on re-run (2 runs)"));
+    }
+
+    @Test
+    void aFailureWithoutKnownFlakyTestsHasNoNote() {
+        recordFailed(9001);
+        processor.process(JOB);
+        assertTrue(!github.checkSummary.contains(CheckRunText.KNOWN_FLAKY));
+    }
 
     private void recordFailed(long jobId) {
         runs.record(new FinishedJob(77, "octo-org/example", jobId, 5005, 1, "ci", "build", SHA, true));

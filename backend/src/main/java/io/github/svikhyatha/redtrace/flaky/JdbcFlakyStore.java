@@ -4,6 +4,11 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
 import java.time.OffsetDateTime;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
@@ -41,19 +46,7 @@ class JdbcFlakyStore implements FlakyStore {
 
     @Override
     public FlakyReport report(String repo) {
-        var flaky = jdbc.sql(FAILED_TESTS + """
-                        SELECT repo, test, count(*) AS n, count(DISTINCT run_id) AS runs,
-                               max(created_at) AS last_seen, max(run_id) AS last_run
-                        FROM failed
-                        WHERE last_pass IS NOT NULL AND run_attempt < last_pass
-                        GROUP BY repo, test
-                        ORDER BY n DESC, last_seen DESC
-                        LIMIT ?
-                        """)
-                .params(repo, repo, MAX_LIST)
-                .query((rs, row) -> new FlakyTest(rs.getString("repo"), rs.getString("test"), rs.getInt("n"),
-                        rs.getInt("runs"), time(rs), runUrl(rs)))
-                .list();
+        var flaky = flaky(repo, null);
         var consistent = jdbc.sql(FAILED_TESTS + """
                         , per_job AS (
                             SELECT repo, run_id, workflow_name, job_name, test,
@@ -75,6 +68,55 @@ class JdbcFlakyStore implements FlakyStore {
                         rs.getInt("runs"), rs.getInt("n"), time(rs), runUrl(rs)))
                 .list();
         return new FlakyReport(flaky, consistent);
+    }
+
+    @Override
+    public List<FlakyTest> known(String repo, Collection<String> tests) {
+        return tests.isEmpty() ? List.of() : flaky(repo, tests.toArray(String[]::new));
+    }
+
+    @Override
+    public RunFlaky forJob(String repo, long runId, String workflowName, String jobName, int passedAttempt) {
+        List<String[]> attempts = jdbc.sql("""
+                        SELECT failed_tests FROM job_runs
+                        WHERE repo = ? AND run_id = ? AND workflow_name = ? AND job_name = ?
+                          AND conclusion = 'failure' AND run_attempt < ?
+                        ORDER BY run_attempt
+                        """)
+                .params(repo, runId, workflowName, jobName, passedAttempt)
+                .query((rs, row) -> {
+                    java.sql.Array a = rs.getArray("failed_tests");
+                    return a == null ? null : (String[]) a.getArray();
+                })
+                .list();
+        boolean pending = false;
+        Map<String, Integer> counts = new LinkedHashMap<>();
+        for (String[] tests : attempts) {
+            if (tests == null) {
+                pending = true;
+                continue;
+            }
+            Arrays.stream(tests).forEach(t -> counts.merge(t, 1, Integer::sum));
+        }
+        return new RunFlaky(pending, counts);
+    }
+
+    /** Flaky tests of one repository or all; only the named tests if tests is not null. */
+    private List<FlakyTest> flaky(String repo, String[] tests) {
+        return jdbc.sql(FAILED_TESTS + """
+                        SELECT repo, test, count(*) AS n, count(DISTINCT run_id) AS runs,
+                               max(created_at) AS last_seen, max(run_id) AS last_run
+                        FROM failed
+                        WHERE last_pass IS NOT NULL AND run_attempt < last_pass
+                          AND (?::text[] IS NULL OR test = ANY (?::text[]))
+                        GROUP BY repo, test
+                        ORDER BY n DESC, last_seen DESC
+                        LIMIT ?
+                        """)
+                .params(repo, repo, tests, tests, MAX_LIST)
+                .query((rs, row) -> new FlakyTest(rs.getString("repo"), rs.getString("test"), rs.getInt("n"),
+                        rs.getInt("runs"), time(rs), runUrl(rs)))
+                .list();
     }
 
     private static Instant time(ResultSet rs) throws SQLException {

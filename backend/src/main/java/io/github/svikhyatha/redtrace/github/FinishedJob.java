@@ -13,9 +13,10 @@ record FinishedJob(long installationId, String repo, long jobId, long runId, int
     private static final Pattern REPO = Pattern.compile("[\\w.-]+/[\\w.-]+");
     private static final Pattern SHA = Pattern.compile("[0-9a-f]{40}");
 
-    /** The queue entry for a failed job. */
+    /** The queue entry: analyze a failed job, or check a passed one for flaky tests. */
     WorkflowJobEvent queued() {
-        return new WorkflowJobEvent(installationId, repo, jobId, runId, headSha);
+        return new WorkflowJobEvent(installationId, repo, jobId, runId, headSha,
+                failed ? WorkflowJobEvent.ANALYZE : WorkflowJobEvent.FLAKY);
     }
 
     /**

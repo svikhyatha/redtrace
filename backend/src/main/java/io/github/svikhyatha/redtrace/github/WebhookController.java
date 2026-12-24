@@ -15,9 +15,9 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Receives GitHub App webhooks. Order: switched off unless configured (404), size limit (413), signature (401).
- * Then every workflow_job that passed or failed is recorded in job_runs (D-074): a passed job gets 200 RECORDED (or
- * ALREADY_RECORDED), a failed job is also put in the queue (202, or 200 if it is there already). Any other event
- * gets 204.
+ * Then every workflow_job that passed or failed is recorded in job_runs (D-074). A failed job is put in the queue
+ * to be analyzed (202 QUEUED, or 200 ALREADY_QUEUED). A passed job gets 200 RECORDED (or ALREADY_RECORDED), unless an
+ * earlier attempt of it failed: then it is queued for a flaky-test check (202 QUEUED). Any other event gets 204.
  * The answer comes at once: the work is done later by JobWorker, because GitHub waits only 10 seconds.
  */
 @RestController
@@ -72,7 +72,7 @@ class WebhookController {
         }
         FinishedJob job = finished.get();
         boolean recorded = runs.record(job);
-        if (!job.failed()) {
+        if (!job.failed() && !runs.hadFailedAttempt(job)) {
             return ResponseEntity.ok(recorded ? "RECORDED" : "ALREADY_RECORDED");
         }
         if (!queue.enqueue(job.queued())) {

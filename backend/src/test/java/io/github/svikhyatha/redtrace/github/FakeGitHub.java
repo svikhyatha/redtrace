@@ -7,6 +7,7 @@ import java.util.List;
 class FakeGitHub implements GitHubApi {
     final List<String> calls = new ArrayList<>();
     String log = TestFiles.LOG;
+    String checkName;
     String checkTitle;
     String checkSummary;
     RuntimeException failOnLog;
@@ -28,8 +29,9 @@ class FakeGitHub implements GitHubApi {
     }
 
     @Override
-    public void createCheckRun(String repo, String headSha, String title, String summary, String token) {
+    public void createCheckRun(String repo, String headSha, String name, String title, String summary, String token) {
         calls.add("check " + repo + " " + headSha + " " + token);
+        checkName = name;
         if (failOnCheck != null) {
             throw failOnCheck;
         }

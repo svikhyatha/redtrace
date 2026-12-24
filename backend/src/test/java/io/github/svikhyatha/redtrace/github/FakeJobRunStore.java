@@ -34,6 +34,24 @@ class FakeJobRunStore implements JobRunStore {
     }
 
     @Override
+    public java.util.Optional<JobRun> find(long jobId) {
+        return recent(null).stream().filter(r -> r.jobId() == jobId).findFirst();
+    }
+
+    @Override
+    public List<String> failedTests(long jobId) {
+        List<String> t = tests.get(jobId);
+        return t == null ? List.of() : t;
+    }
+
+    @Override
+    public boolean hadFailedAttempt(FinishedJob p) {
+        return jobs.values().stream().anyMatch(j -> j.failed() && j.repo().equals(p.repo()) && j.runId() == p.runId()
+                && j.workflowName().equals(p.workflowName()) && j.jobName().equals(p.jobName())
+                && j.runAttempt() < p.runAttempt());
+    }
+
+    @Override
     public List<JobRun> recent(String repo) {
         List<JobRun> out = new ArrayList<>();
         for (FinishedJob j : jobs.values()) {

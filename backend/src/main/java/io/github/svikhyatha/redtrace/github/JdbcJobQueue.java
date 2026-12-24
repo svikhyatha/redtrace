@@ -23,11 +23,11 @@ class JdbcJobQueue implements JobQueue {
     @Override
     public boolean enqueue(WorkflowJobEvent e) {
         return jdbc.sql("""
-                        INSERT INTO github_jobs (job_id, installation_id, repo, run_id, head_sha)
-                        VALUES (?, ?, ?, ?, ?)
+                        INSERT INTO github_jobs (job_id, installation_id, repo, run_id, head_sha, kind)
+                        VALUES (?, ?, ?, ?, ?, ?)
                         ON CONFLICT (job_id) DO NOTHING
                         """)
-                .params(e.jobId(), e.installationId(), e.repo(), e.runId(), e.headSha())
+                .params(e.jobId(), e.installationId(), e.repo(), e.runId(), e.headSha(), e.kind())
                 .update() == 1;
     }
 
@@ -48,7 +48,7 @@ class JdbcJobQueue implements JobQueue {
                 .param(LOCK.toSeconds())
                 .query((rs, row) -> new QueuedJob(rs.getLong("id"), rs.getInt("attempts"),
                         new WorkflowJobEvent(rs.getLong("installation_id"), rs.getString("repo"), rs.getLong("job_id"),
-                                rs.getLong("run_id"), rs.getString("head_sha"))))
+                                rs.getLong("run_id"), rs.getString("head_sha"), rs.getString("kind"))))
                 .optional();
     }
 

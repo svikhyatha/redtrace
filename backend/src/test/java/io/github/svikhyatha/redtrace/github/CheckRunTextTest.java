@@ -37,4 +37,35 @@ class CheckRunTextTest {
         assertFalse(s.contains("y".repeat(1001)));
         assertFalse(s.contains("Failed step"));
     }
+
+    @Test
+    void flakyTitleUsesTheShortNameOrACount() {
+        assertEquals("Flaky test: CalcTest$Inner.adds(String)[3]",
+                CheckRunText.flakyTitle(java.util.Map.of("a.b.CalcTest$Inner.adds(String)[3]", 1)));
+        java.util.Map<String, Integer> two = new java.util.LinkedHashMap<>();
+        two.put("a.B.x", 1);
+        two.put("a.C.y", 2);
+        assertEquals("2 flaky tests", CheckRunText.flakyTitle(two));
+        String s = CheckRunText.flakySummary(two);
+        assertTrue(s.contains("- `a.B.x` failed 1 time, passed on re-run"), s);
+        assertTrue(s.contains("- `a.C.y` failed 2 times, passed on re-run"), s);
+        assertTrue(s.contains("neutral"));
+    }
+
+    @Test
+    void aTestNameCannotCloseItsCodeSpan() {
+        String s = CheckRunText.flakySummary(java.util.Map.of("a.B.x`injected`", 1));
+        assertFalse(s.contains("x`injected"));
+    }
+
+    @Test
+    void theKnownFlakyNoteComesFirstOnlyWhenThereIsOne() {
+        AnalysisResponse a = analysis("CODE_REGRESSION", List.of("[ERROR] a.B.x -- Time elapsed: 0.1 s <<< FAILURE!"), null);
+        assertEquals(CheckRunText.summary(a), CheckRunText.summary(a, List.of()));
+        String s = CheckRunText.summary(a, List.of(new io.github.svikhyatha.redtrace.flaky.FlakyTest("o/r", "a.B.x", 1, 1,
+                Instant.EPOCH, "https://github.com/o/r/actions/runs/1")));
+        assertTrue(s.startsWith("**This test has been flaky before. A re-run may help, but this could still be a real bug.**"), s);
+        assertTrue(s.contains("`a.B.x`: failed 1 time, passed on re-run (1 run)"), s);
+        assertTrue(s.endsWith(CheckRunText.summary(a)));
+    }
 }

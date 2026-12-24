@@ -4,7 +4,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
 
-/** The queue of failed jobs between the webhook and the worker. An interface so that unit tests need no database. */
+/** The queue of GitHub jobs between the webhook and the worker. An interface so that unit tests need no database. */
 interface JobQueue {
     /** Adds the job. False if this GitHub job is already in the queue, in any state. */
     boolean enqueue(WorkflowJobEvent event);

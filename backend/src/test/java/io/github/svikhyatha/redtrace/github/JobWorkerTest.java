@@ -15,7 +15,7 @@ class JobWorkerTest {
     private final FakeAnalysisStore store = new FakeAnalysisStore();
     private final FakeGitHub github = new FakeGitHub();
     private final FakeJobQueue queue = new FakeJobQueue();
-    private final GitHubJobProcessor processor = new GitHubJobProcessor(github, new AnalysisService(store), store, new FakeJobRunStore());
+    private final GitHubJobProcessor processor = new GitHubJobProcessor(github, new AnalysisService(store), store, new FakeJobRunStore(), new FakeFlakyStore());
     private final GitHubAppClientTest.MovableClock clock = new GitHubAppClientTest.MovableClock();
     private final JobWorker worker = new JobWorker(new GitHubAppProperties("1", "k", "s", null), queue, processor, clock);
 

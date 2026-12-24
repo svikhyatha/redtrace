@@ -68,4 +68,25 @@ class JdbcJobRunStoreTest {
     void anUnknownJobNeedsNothing() {
         assertFalse(runs.needsFailedTests(newId()));
     }
+
+    @Test
+    void findFailedTestsAndEarlierFailedAttempts() {
+        String repo = repo();
+        long failed = newId();
+        long passed = newId();
+        FinishedJob pass2 = new FinishedJob(77, repo, passed, 5005, 2, "ci", "build", GitHubJobProcessorTest.SHA, false);
+        assertFalse(runs.hadFailedAttempt(pass2));
+        runs.record(new FinishedJob(77, repo, failed, 5005, 1, "ci", "build", GitHubJobProcessorTest.SHA, true));
+        assertEquals(List.of(), runs.failedTests(failed));
+        runs.setFailedTests(failed, List.of("a.b.T.x"));
+        assertEquals(List.of("a.b.T.x"), runs.failedTests(failed));
+        assertTrue(runs.hadFailedAttempt(pass2));
+        assertFalse(runs.hadFailedAttempt(new FinishedJob(77, repo, passed, 5005, 2, "ci", "lint",
+                GitHubJobProcessorTest.SHA, false)));
+        assertFalse(runs.hadFailedAttempt(new FinishedJob(77, repo, passed, 5006, 2, "ci", "build",
+                GitHubJobProcessorTest.SHA, false)));
+        runs.record(pass2);
+        assertEquals(2, runs.find(passed).orElseThrow().runAttempt());
+        assertTrue(runs.find(newId()).isEmpty());
+    }
 }

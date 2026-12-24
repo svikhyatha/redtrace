@@ -94,9 +94,9 @@ class GitHubAppClient implements GitHubApi {
     }
 
     @Override
-    public void createCheckRun(String repo, String headSha, String title, String summary, String token) {
+    public void createCheckRun(String repo, String headSha, String name, String title, String summary, String token) {
         String body = json.writeValueAsString(Map.of(
-                "name", "Redtrace",
+                "name", name,
                 "head_sha", headSha,
                 "status", "completed",
                 "conclusion", "neutral",

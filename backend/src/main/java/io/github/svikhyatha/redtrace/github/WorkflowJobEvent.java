@@ -3,8 +3,17 @@ package io.github.svikhyatha.redtrace.github;
 import java.util.Optional;
 import tools.jackson.databind.JsonNode;
 
-/** The parts of a workflow_job webhook that the queue needs, for a job that finished with a failure. */
-record WorkflowJobEvent(long installationId, String repo, long jobId, long runId, String headSha) {
+/**
+ * A queued GitHub job. kind ANALYZE: a failed job whose log is analyzed. kind FLAKY: a passed re-run attempt whose
+ * earlier failed attempts are checked for flaky tests (D-074).
+ */
+record WorkflowJobEvent(long installationId, String repo, long jobId, long runId, String headSha, String kind) {
+    static final String ANALYZE = "analyze";
+    static final String FLAKY = "flaky";
+
+    WorkflowJobEvent(long installationId, String repo, long jobId, long runId, String headSha) {
+        this(installationId, repo, jobId, runId, headSha, ANALYZE);
+    }
 
     /** Link to the run, in the form POST /analyses accepts, so groups count one run once. */
     String runUrl() {

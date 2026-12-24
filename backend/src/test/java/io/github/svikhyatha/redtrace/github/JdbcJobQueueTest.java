@@ -94,4 +94,12 @@ class JdbcJobQueueTest {
                 .param(job.jobId()).update();
         assertEquals(2, queue.claim().orElseThrow().attempts());
     }
+
+    @Test
+    void theKindOfAJobIsKept() {
+        WorkflowJobEvent flaky = new WorkflowJobEvent(77, job.repo(), job.jobId(), job.runId(), job.headSha(),
+                WorkflowJobEvent.FLAKY);
+        assertTrue(queue.enqueue(flaky));
+        assertEquals(flaky, queue.claim().orElseThrow().event());
+    }
 }

@@ -46,6 +46,32 @@ class JdbcJobRunStore implements JobRunStore {
     }
 
     @Override
+    public java.util.Optional<JobRun> find(long jobId) {
+        return jdbc.sql("""
+                        SELECT job_id, repo, run_id, run_attempt, workflow_name, job_name, head_sha, conclusion,
+                               failed_tests, created_at
+                        FROM job_runs WHERE job_id = ?
+                        """)
+                .param(jobId).query((rs, row) -> map(rs)).optional();
+    }
+
+    @Override
+    public List<String> failedTests(long jobId) {
+        return find(jobId).map(JobRun::failedTests).filter(t -> t != null).orElse(List.of());
+    }
+
+    @Override
+    public boolean hadFailedAttempt(FinishedJob p) {
+        return jdbc.sql("""
+                        SELECT count(*) FROM job_runs
+                        WHERE repo = ? AND run_id = ? AND workflow_name = ? AND job_name = ?
+                          AND run_attempt < ? AND conclusion = 'failure'
+                        """)
+                .params(p.repo(), p.runId(), p.workflowName(), p.jobName(), p.runAttempt())
+                .query(Long.class).single() > 0;
+    }
+
+    @Override
     public List<JobRun> recent(String repo) {
         return jdbc.sql("""
                         SELECT job_id, repo, run_id, run_attempt, workflow_name, job_name, head_sha, conclusion,

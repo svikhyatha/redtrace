@@ -67,6 +67,18 @@ class WebhookControllerTest {
     }
 
     @Test
+    void aPassAfterAFailedAttemptIsQueuedForAFlakyCheck() throws Exception {
+        String failed = TestFiles.failedJobEvent();
+        send(mvc, "workflow_job", failed, TestFiles.sign(TestFiles.SECRET, failed));
+        String passed = failed.replace("\"conclusion\": \"failure\"", "\"conclusion\": \"success\"")
+                .replace("\"run_attempt\": 1", "\"run_attempt\": 2").replace("\"id\": 9001", "\"id\": 9100");
+        MvcResult r = send(mvc, "workflow_job", passed, TestFiles.sign(TestFiles.SECRET, passed));
+        assertEquals(202, r.getResponse().getStatus());
+        assertEquals(WorkflowJobEvent.FLAKY, queue.events.get(9100L).kind());
+        assertEquals(WorkflowJobEvent.ANALYZE, queue.events.get(9001L).kind());
+    }
+
+    @Test
     void badOrMissingSignaturesAreRefusedBeforeAnyWork() throws Exception {
         String body = TestFiles.failedJobEvent();
         assertEquals(401, status("workflow_job", body, null));
